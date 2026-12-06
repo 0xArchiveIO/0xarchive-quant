@@ -1,0 +1,183 @@
+{
+  "market": "BTC",
+  "window": [
+    "2026-11-07 00:00 UTC",
+    "2026-12-06 00:00 UTC"
+  ],
+  "effective_end": "2026-12-06T00:00:00+00:00",
+  "last_mark_time": "2026-12-06T00:00:00+00:00",
+  "terminal_mark_at_effective_end": true,
+  "final_pnl_mark_rule": "P&L fields are marked at the close of the 1-minute candle ending at effective_end; a flat position needs no price. If that close is missing while a position is open, they use the last valid mark, at last_mark_time.",
+  "open_position_without_final_close": false,
+  "candles": 41745,
+  "missing_candles": 15,
+  "candle_counts": {
+    "rows_returned": 41745,
+    "rows_off_minute_grid": 0,
+    "duplicate_rows": 0,
+    "minutes_absent": 15,
+    "minutes_with_null_or_non_numeric_close": 0,
+    "minutes_with_nonfinite_or_nonpositive_close": 0
+  },
+  "decisions": 695,
+  "entry_notional_usd": 50000,
+  "taker_fee_bps": 4.5,
+  "trades": 342,
+  "entries": 171,
+  "exits": 171,
+  "book_requests_attempted": 342,
+  "request_cap": 600,
+  "request_cap_hit": false,
+  "skipped_orders": {
+    "missing_book": 0,
+    "outside_minute": 0,
+    "invalid_book": 0,
+    "insufficient_depth": 0
+  },
+  "book_source_counts": {
+    "node": 335,
+    "venue": 7
+  },
+  "book_bid_levels_min_max": [
+    20,
+    20
+  ],
+  "book_ask_levels_min_max": [
+    20,
+    20
+  ],
+  "book_lag_ms": {
+    "min": 10.0,
+    "median": 500.0,
+    "max": 500.0
+  },
+  "ending_position_btc": 0.0,
+  "gross_pnl_usd": -8571.245482829123,
+  "book_walk_pnl_usd": -9207.120946671297,
+  "net_pnl_usd": -16898.19083429264,
+  "fees_usd": 7691.069887621331,
+  "average_cost_bps": {
+    "spread": 0.10207890460420938,
+    "slippage": 0.2705054947720976,
+    "fee": 4.4999569522526395
+  },
+  "max_cost_bps": {
+    "spread": 1.1272432139958517,
+    "slippage": 3.918606925124614,
+    "fee": 4.501275325468418
+  },
+  "slippage_sample_books": 8,
+  "slippage_sample_rule": "evenly spaced indices among usable execution lookups",
+  "slippage_sample_book_times": [
+    "2026-11-07T02:00:00.500000+00:00",
+    "2026-11-11T05:00:00.500000+00:00",
+    "2026-11-15T12:00:00.500000+00:00",
+    "2026-11-19T10:00:00.500000+00:00",
+    "2026-11-23T05:00:00.500000+00:00",
+    "2026-11-27T11:00:00.500000+00:00",
+    "2026-12-01T19:00:00.500000+00:00",
+    "2026-12-05T23:00:00.500000+00:00"
+  ],
+  "slippage_by_order_size": [
+    {
+      "notional_usd": 10000,
+      "buy": {
+        "full_fills": 8,
+        "median_slippage_bps": 0.0
+      },
+      "sell": {
+        "full_fills": 8,
+        "median_slippage_bps": 0.0
+      }
+    },
+    {
+      "notional_usd": 25000,
+      "buy": {
+        "full_fills": 8,
+        "median_slippage_bps": 0.0
+      },
+      "sell": {
+        "full_fills": 8,
+        "median_slippage_bps": 0.0
+      }
+    },
+    {
+      "notional_usd": 50000,
+      "buy": {
+        "full_fills": 8,
+        "median_slippage_bps": 0.0
+      },
+      "sell": {
+        "full_fills": 8,
+        "median_slippage_bps": 0.0
+      }
+    },
+    {
+      "notional_usd": 100000,
+      "buy": {
+        "full_fills": 8,
+        "median_slippage_bps": 0.0
+      },
+      "sell": {
+        "full_fills": 8,
+        "median_slippage_bps": 0.0
+      }
+    },
+    {
+      "notional_usd": 250000,
+      "buy": {
+        "full_fills": 8,
+        "median_slippage_bps": 0.0
+      },
+      "sell": {
+        "full_fills": 8,
+        "median_slippage_bps": 0.0
+      }
+    },
+    {
+      "notional_usd": 500000,
+      "buy": {
+        "full_fills": 8,
+        "median_slippage_bps": 0.12613274333914956
+      },
+      "sell": {
+        "full_fills": 7,
+        "median_slippage_bps": 0.0
+      }
+    },
+    {
+      "notional_usd": 1000000,
+      "buy": {
+        "full_fills": 8,
+        "median_slippage_bps": 0.40760013651577354
+      },
+      "sell": {
+        "full_fills": 6,
+        "median_slippage_bps": 0.30554248618246
+      }
+    },
+    {
+      "notional_usd": 2500000,
+      "buy": {
+        "full_fills": 5,
+        "median_slippage_bps": 0.8215166938366488
+      },
+      "sell": {
+        "full_fills": 6,
+        "median_slippage_bps": 0.9575799850656463
+      }
+    },
+    {
+      "notional_usd": 5000000,
+      "buy": {
+        "full_fills": 4,
+        "median_slippage_bps": 1.1473530253236461
+      },
+      "sell": {
+        "full_fills": 4,
+        "median_slippage_bps": 1.564306689312903
+      }
+    }
+  ],
+  "usage": "347 API pages, about 347 credits from an empty cache (0 fetched this run, 347 read from data/cache)"
+}
