@@ -1,11 +1,12 @@
 ---
 name: 0xarchive
-version: 1.18.1
+version: 1.19.0
 description: >
   Query historical and real-time crypto market data from 0xArchive across two venues: Hyperliquid and Lighter.
   Lighter has two deployments: mainnet at /v1/lighter and Robinhood Chain at /v1/rh-lighter (USDG-quoted, e.g. BTC, AAPL-USDG).
   Hyperliquid includes HIP-3 builder perps (/v1/hyperliquid/hip3), HIP-4 outcome markets (/v1/hyperliquid/hip4), and Spot (/v1/hyperliquid/spot, e.g. HYPE-USDC).
   Covers orderbooks, trades, candles, funding, open interest, liquidations, account positions, outcome markets, TWAP, CVD, breadth, trade intent, USDC flows, positioning, the momentum factor, webhooks, and data quality; data types are route-specific.
+  Also covers sports odds (/v1/sports): main game lines (moneyline, spread, total) matched across venues, with each venue's prices as implied probability, decimal and American odds, and fee-inclusive prices.
   WebSocket support is channel-specific and GET /v1/capabilities lists it per venue and data type: Lighter orderbook, trades, open interest, and funding stream live on both deployments; Lighter candles and L3 are replay-only; L4 channels replay on Hyperliquid core, HIP-3, HIP-4, and Spot.
   Use in Claude Code, Codex, and SKILL.md-compatible agents for market data, orderbooks, trades, candles, funding, prices, positions, real-time streams, prediction markets, or spot pairs on Hyperliquid, HIP-3, HIP-4, Hyperliquid Spot, Lighter, or Lighter on Robinhood Chain.
 allowed-tools: Bash
@@ -41,7 +42,7 @@ On WebSocket, add `version=2026-10-01` to the connection URL: `wss://api.0xarchi
 
 | Field | Meaning |
 |-------|---------|
-| `venue` | `hyperliquid`, `hip3`, `hip4`, `spot`, `lighter`, or `rh-lighter` |
+| `venue` | `hyperliquid`, `hip3`, `hip4`, `spot`, `lighter`, or `rh-lighter`; `all` for rows that belong to no single venue (the sports odds rows, `sports_events` and `sports_odds`) |
 | `datatype` | For example `trades`, `l2_orderbook`, `l2_full_depth`, `l4_diffs`, `l4_orders`, `candles`, `funding`, `oi` |
 | `rest_routes` | REST routes that serve it |
 | `ws_channels` | WebSocket channels that carry it |
@@ -390,6 +391,27 @@ How to read positions:
 | `GET /sla` | `year`, `month` | SLA compliance report |
 | `GET /positions` | -- | Account positions freshness per venue: live snapshot age, latest hourly snapshot, `built_through`, `finalized_through` |
 
+### Sports odds (`/v1/sports`)
+
+Main game lines (moneyline, spread and total) matched across venues, one canonical event per game. The venues here are sports venues, listed by `GET /v1/sports/venues` (slugs such as `kalshi`), not the market venues above; each one's coverage starts at its `available_from`. Every plan, Free included, can call every sports route, within its monthly credits and history window (Free: rolling 30 days). REST only: there is no sports WebSocket channel.
+
+| Endpoint | Params | Notes |
+|----------|--------|-------|
+| `GET /leagues` | -- | Leagues at least one venue lists, with those venues; `league` is the `/events` filter. 1 credit |
+| `GET /venues` | -- | Venues: kind, price format, clock, whether they quote a bid, fee schedule, and `available_from`. 1 credit |
+| `GET /coverage` | `venues`, `start`, `end` | Each venue's `available_from` and its coverage gaps in a window (default the 30 days before `end`): `not_collected` or `incomplete`. Gaps under 5 minutes are not listed. 1 credit |
+| `GET /events` | `league`, `status`, `venue`, `start`, `end`, `limit`, `cursor` | Canonical events by scheduled start, each with the venue listings matched to it. `start` defaults to 24 hours ago and `end` to 8 days after `start`; `limit` up to 1,000 (default 100). 1 credit per call |
+| `GET /events/{event_id}` | -- | One event: teams, start, status, each venue listing, and the current main line of every market on every venue. 1 credit |
+| `GET /odds/{event_id}` | `market`, `venues`, `lines`, `outcomes`, `timestamp` | Each venue's prices now, or at `timestamp`. 1 credit, every venue included |
+| `GET /odds/{event_id}/history` | `market`, `venues`, `outcomes`, `start`, `end`, `limit`, `cursor` | Every change of every outcome's price, status or line over a window (default the 24 hours before `end`), in time order; each row is the outcome's full state after the change (`kind`: `new`, `change`, `removed`). `limit` up to 5,000 (default 1,000). 1 credit per 1,000 rows, at least 1 |
+
+- `market` is `moneyline` (the 2-way or 3-way game winner), `spread` or `total`. `venues` is comma-separated slugs, default every venue; a venue that is not served answers 400 `invalid_parameter` with `valid_values`. `status` is `scheduled`, `live`, `final`, `postponed` or `cancelled`.
+- Prices: `prob` is the takeable price to back the outcome as an implied probability (no fee, no margin removed), with `decimal`, `american`, `bid_prob` where the venue quotes a bid, the venue's own number `price_native` in `price_format`, and `fee_adjusted` (`prob`, `decimal`, `basis` `published` or `assumed`), computed when you read; null where no fee schedule covers the venue. Never present `prob` as a dollar price. `time` is the venue's (or the chain's) time of the price, null when the venue sends none; `observed_at` is when it was received; HIP-4 prices also carry `bn` and `block_time`.
+- Lines: by default each market's main line (on a contract ladder, the rung whose home or over probability is nearest 0.5); `lines=all` returns every line with `main` set. Spread lines are keyed by the home team's handicap. `outcomes=all` adds the outcomes off the canonical lines (the NO side of a moneyline, of a 3-way market, or at a line that can push): `other_outcomes` on `/odds`, rows on `/history`.
+- Coverage: a venue that was not collecting at the instant has `collected: false` and no prices, and `meta.notice` says why. A history window that overlaps a gap names it in `meta.notice`; a window that ends before coverage is empty, with `meta.coverage_from`. Per-event responses carry `meta.event_id`; `/odds` and `/events/{event_id}` carry `meta.as_of`, the instant the prices describe.
+- Paging: a cursor is bound to its filters and window, and the default windows move with the clock. Set `start` on `/events` and `end` on `/odds/{event_id}/history`, and send them unchanged with `next_cursor`; otherwise the cursor is refused with 400 `invalid_cursor`. A page can be short or empty with `has_more: true`: stop on the cursor, not on the page size.
+- An unknown event id answers 404 `not_found`; an event merged into another names the event to use in `merged_into`.
+
 ### WebSocket Channels
 
 Connect to `wss://api.0xarchive.io/ws?apiKey=KEY&version=2026-10-01`. WebSocket access (including all L4 channels) is available on every tier, starting with Free (10 subscriptions / 2 connections / 10x replay). From November 23, 2026, after an account's first 30 days, Free live streams need Build: a live subscribe, and a replay whose `end` is at or after today's 00:00 UTC, answers `{"type":"error","error_code":"forbidden",...}`. Replays of past days stay on Free. Live and replay support below matches `GET /v1/capabilities`. Lighter mainnet and Lighter on Robinhood Chain channels are listed separately under [Lighter channels](#lighter-channels).
@@ -672,7 +694,7 @@ Every tier, Free included, has every symbol, order book depth, Lighter granulari
 From November 23, 2026, after an account's first 30 days (counted from sign-up), Free data runs through yesterday (UTC): today's data and live streams need Build, and replays of past days stay on Free. In its first 30 days an account keeps today's data.
 
 - A REST request whose window reaches into today is refused before it is metered (not charged): an `end`, or `timestamp` on a point-in-time route such as `GET /orderbook/{symbol}`, at or after today's 00:00 UTC; a range without `end`, which ends now; and every `current`, `recent` and summary route, which always read now. The body is 403 `{"success":false,"code":403,"error_code":"forbidden","reason":"today_needs_build","data_ends_on":"YYYY-MM-DD","required_plans":["build","pro","scale","enterprise"],"upgrade_url":"...","error":"...","request_id":"..."}`; the latest instant Free serves is 23:59:59.999 UTC on `data_ends_on`.
-- Catalog routes are never refused: instruments, Spot pairs, HIP-4 outcomes and questions, and freshness.
+- Catalog routes are never refused: instruments, Spot pairs, HIP-4 outcomes and questions, and freshness. Neither are the sports odds routes (`/v1/sports/*`).
 - On WebSocket, a live subscribe and a replay that reaches into today answer `forbidden`; replays of past days are served.
 
 | Tier | Price | Credits | Historical Depth | Rate Limit |
@@ -730,6 +752,13 @@ WebSocket `{"type":"error"}` messages carry the same `error_code` next to `messa
 ## Example Queries
 
 ```bash
+# Sports odds: scheduled NFL games, then each venue's moneyline prices for the first one
+EVENT=$(curl -s -H "x-api-key: $OXARCHIVE_API_KEY" -H "0xArchive-Version: 2026-10-01" \
+  "https://api.0xarchive.io/v1/sports/events?league=nfl&status=scheduled&limit=10" | jq -r '.data[0].event_id')
+curl -s -H "x-api-key: $OXARCHIVE_API_KEY" -H "0xArchive-Version: 2026-10-01" \
+  "https://api.0xarchive.io/v1/sports/odds/$EVENT?market=moneyline" \
+  | jq '{as_of: .meta.as_of, notice: .meta.notice, venues: [.data.venues[] | {venue, collected, outcomes: [.markets[].outcomes[] | {side, prob, american, fee_adjusted: .fee_adjusted.prob}]}]}'
+
 # What each venue offers: data types, routes, channels, live/replay, history start (public, no key)
 curl -s "https://api.0xarchive.io/v1/capabilities" \
   | jq '.data[] | select(.venue == "spot") | {datatype, live, replay, available_from}'
