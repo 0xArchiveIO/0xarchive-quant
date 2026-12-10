@@ -1,5 +1,6 @@
 """Aggregate-depth comparison and sibling-style line charts."""
 from collections import defaultdict
+from datetime import datetime
 
 import oxa
 from replay import ZERO, dec, level_of, millis, utc
@@ -74,40 +75,51 @@ def make_row(block, time, first, ahead, own, total, prints, lower, upper):
 def draw(out, symbol, side, price, rows):
     plt = oxa.style()
     x = [r['elapsed_ms'] / 1000 for r in rows]
-    values = lambda name: [float(r[name]) for r in rows]
-    fig, (ax, depth) = plt.subplots(2, 1, sharex=True, figsize=(8.6, 6.6),
-                                    gridspec_kw={'height_ratios': [2.2, 1]})
-    ax.fill_between(x, values('l2_depth_only_lower'), values('l2_depth_only_upper'), step='post',
-                    color=oxa.AMBER, alpha=0.12, label='L2-only envelope')
-    ax.fill_between(x, values('l2_scenario_lower'), values('l2_scenario_upper'), step='post',
-                    color=oxa.AMBER, alpha=0.15)
-    ax.step(x, values('l2_scenario_lower'), where='post', color=oxa.AMBER, linewidth=1.3,
-            linestyle=':', label='Cancels ahead*')
-    ax.step(x, values('l2_scenario_upper'), where='post', color=oxa.AMBER, linewidth=1.3,
-            linestyle='--', label='Cancels behind*')
-    ax.step(x, values('l4_size_ahead'), where='post', color=oxa.INK, linewidth=2.1, label='L4 queue ahead')
-    ax.plot(x[-1], 0, 'D', color=oxa.GREEN, markersize=5, clip_on=False, zorder=5)
-    ax.annotate(f'Filled at {x[-1]:.2f} s', (x[-1], 0), xytext=(-10, 10), textcoords='offset points',
-                ha='right', fontsize=11, color=oxa.INK)
-    ax.set_title(f'Hyperliquid {symbol} queue ahead at {price} ({"bid" if side == "B" else "ask"})',
-                 fontfamily='DejaVu Sans')
-    ax.set_ylabel(f'Queue ahead ({symbol})')
-    ax.legend(ncol=2, fontsize=11, loc='upper right')
-    depth.step(x, values('level_total_size'), where='post', color=oxa.MUTED, linewidth=1.5, label='Total at price')
-    nonzero = [(t, qty) for t, qty in zip(x, values('same_side_trade_size')) if qty]
-    if nonzero:
-        tx, ty = zip(*nonzero)
-        depth.vlines(tx, 0, ty, colors=oxa.GREEN, linewidth=1.3)
-        depth.plot(tx, ty, 'o', color=oxa.GREEN, markersize=4, label='Trades at price')
-    depth.legend(fontsize=10, loc='upper right', ncol=2)
-    depth.set_ylabel(f'Depth / trades ({symbol})')
-    depth.set_xlabel('Seconds after join block')
-    for axes in (ax, depth):
-        oxa.thousands(axes)
-        axes.set_ylim(bottom=0)
-    fig.tight_layout()
-    oxa.source_note(fig, 'Data: 0xArchive REST API · Block closes · *Scenarios anchored to L4 at join')
-    fig.savefig(out / 'queue_ahead.png', metadata={'Title': f'Hyperliquid {symbol}: exact L4 queue ahead vs L2 depth envelope',
-                                                  'Description': 'Black: L4 queue ahead. Amber: L2 envelope and modeled scenarios. '
-                                                                 'Gray: total level depth. Green: trade prints and target fill.'})
+    lower = [float(r['l2_scenario_lower']) for r in rows]
+    upper = [float(r['l2_scenario_upper']) for r in rows]
+    total = [float(r['level_total_size']) for r in rows]
+    ahead = [float(r['l4_size_ahead']) for r in rows]
+    slate = '#475569'
+    joined = datetime.fromisoformat(rows[0]['timestamp'])
+    heading = f'Queue ahead of one Hyperliquid {symbol} {"bid" if side == "B" else "ask"}, {price},'
+    date = f'{joined:%b} {joined.day}, {joined:%Y %H:%M} UTC'
+    title = f'{heading} {date}'
+    subtitle = 'L4 data tracks the size ahead order by order. Total depth leaves a wide range.'
+    footer = 'Data: 0xArchive REST API · Hyperliquid L4 book, diffs and trades · values at block closes'
+
+    fig, ax = plt.subplots(figsize=(10, 6.5))
+    fig.subplots_adjust(left=0.14, right=0.96, bottom=0.223, top=0.57)
+    fig.text(0.035, 0.965, f'{heading}\n{date}', va='top', fontfamily='DejaVu Sans', fontsize=19,
+             fontweight='bold', color=oxa.INK)
+    fig.text(0.035, 0.848, subtitle, va='top', fontsize=17, color=slate)
+    fig.text(0.035, 0.033, footer, va='bottom', fontsize=14, color=slate)
+
+    band = ax.fill_between(x, lower, upper, step='post', color='#fbefdd', linewidth=0,
+                           zorder=1, label='Between the two depth-only estimates')
+    depth, = ax.step(x, total, where='post', color='#9299a1', linewidth=1.35, label='Total size at this price')
+    behind, = ax.step(x, upper, where='post', color='#d97706', linewidth=2.2, linestyle='--',
+                      label='Depth-only estimate, every cancel behind you')
+    before, = ax.step(x, lower, where='post', color=slate, linewidth=2.1, linestyle=':', zorder=3,
+                      label='Depth-only estimate, every cancel ahead of you')
+    actual, = ax.step(x, ahead, where='post', color='#111111', linewidth=3.2, zorder=4,
+                      label='Actual queue ahead (L4)')
+    fig.legend(handles=[band, behind, before, actual, depth], loc='upper left', bbox_to_anchor=(0.035, 0.792),
+               ncols=2, fontsize=15.5, frameon=False, borderaxespad=0, handlelength=1.5, handletextpad=0.5,
+               columnspacing=0.7, labelspacing=0.35)
+
+    ax.plot(x[-1], ahead[-1], 'o', color='#16a34a', markersize=8, clip_on=False, zorder=5)
+    ax.annotate(f'Filled at {x[-1]:.2f} s', (x[-1], ahead[-1]), xytext=(9, 12), textcoords='offset points',
+                va='bottom', fontsize=16, color=oxa.INK)
+    ax.set_xlabel('Seconds after the order joined', fontsize=18, labelpad=8)
+    ax.set_ylabel(f'{symbol} ahead in the queue', fontsize=18, labelpad=12)
+    ax.set_xlim(-x[-1] * 0.018, x[-1] * 1.25)
+    ax.set_ylim(bottom=0)
+    ax.locator_params(axis='y', nbins=5)
+    ax.tick_params(labelsize=16, labelcolor=slate, length=0, pad=7)
+    ax.spines[['left', 'right', 'top']].set_visible(False)
+    ax.spines['bottom'].set_color(oxa.GRID)
+    ax.grid(False, axis='x')
+    oxa.thousands(ax)
+    fig.savefig(out / 'queue_ahead.png', dpi=160, bbox_inches=fig.bbox_inches,
+                metadata={'Title': title, 'Description': f'{subtitle} {footer}'})
     plt.close(fig)
