@@ -117,6 +117,8 @@ The mirror's random and stale nulls redraw at the trader's own holding period (d
 
 [examples/hyperliquid-backtest](examples/hyperliquid-backtest/) runs one toy BTC strategy and fills every order against a stored 20-level Hyperliquid L2 book. On 342 simulated fills over 29 days, P&L was -$8,571.25 at mid, -$9,207.12 after walking the visible book and -$16,898.19 after modeled taker fees. One Python script, a free API key and about 347 credits.
 
+[examples/hyperliquid-queue-replay](examples/hyperliquid-queue-replay/) follows one Hyperliquid SOL ask through the queue from L4 order-level data: 25 cancels, 3 ALO inserts and 6 fills ahead of it before it filled 4.69 seconds after joining. The rebuilt book matched the API's full book at all 7 checks, and the script stops on out-of-order events or references to orders it never saw.
+
 ## Market data skill: 0xarchive
 
 The original skill: one authenticated request to one live market-data answer, with no runtime dependency beyond `curl` and `jq`.
