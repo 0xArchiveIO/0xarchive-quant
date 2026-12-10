@@ -1,0 +1,176 @@
+{
+  "symbol": "SOL",
+  "window": [
+    "2026-12-09T12:00:00.000Z",
+    "2026-12-09T12:10:00.000Z"
+  ],
+  "applied_diffs": 158284,
+  "t0_block": 1251274545,
+  "checkpoints": [
+    {
+      "timestamp": "2026-12-09T12:00:26.312Z",
+      "last_block_number": 1251274904,
+      "api_orders": 11927,
+      "api_levels": 9112,
+      "membership_and_size_exact": true,
+      "exact_levels": 9112,
+      "position_exact": true,
+      "position_only_mismatched_levels": [],
+      "kind": "join",
+      "target_level_exact": true,
+      "target_level_api_orders": 25
+    },
+    {
+      "timestamp": "2026-12-09T12:00:31.004Z",
+      "last_block_number": 1251274972,
+      "api_orders": 11903,
+      "api_levels": 9123,
+      "membership_and_size_exact": true,
+      "exact_levels": 9123,
+      "position_exact": true,
+      "position_only_mismatched_levels": [],
+      "kind": "fill",
+      "target_level_exact": true,
+      "target_level_api_orders": 8
+    },
+    {
+      "timestamp": "2026-12-09T12:02:00.000Z",
+      "last_block_number": 1251276243,
+      "api_orders": 11938,
+      "api_levels": 9155,
+      "membership_and_size_exact": true,
+      "exact_levels": 9155,
+      "position_exact": true,
+      "position_only_mismatched_levels": [],
+      "kind": "periodic",
+      "target_level_exact": true,
+      "target_level_api_orders": 0
+    },
+    {
+      "timestamp": "2026-12-09T12:04:00.000Z",
+      "last_block_number": 1251277934,
+      "api_orders": 11931,
+      "api_levels": 9134,
+      "membership_and_size_exact": true,
+      "exact_levels": 9134,
+      "position_exact": true,
+      "position_only_mismatched_levels": [],
+      "kind": "periodic",
+      "target_level_exact": true,
+      "target_level_api_orders": 0
+    },
+    {
+      "timestamp": "2026-12-09T12:06:00.000Z",
+      "last_block_number": 1251279644,
+      "api_orders": 11963,
+      "api_levels": 9144,
+      "membership_and_size_exact": true,
+      "exact_levels": 9144,
+      "position_exact": true,
+      "position_only_mismatched_levels": [],
+      "kind": "periodic",
+      "target_level_exact": true,
+      "target_level_api_orders": 2
+    },
+    {
+      "timestamp": "2026-12-09T12:08:00.000Z",
+      "last_block_number": 1251281313,
+      "api_orders": 11959,
+      "api_levels": 9157,
+      "membership_and_size_exact": true,
+      "exact_levels": 9157,
+      "position_exact": true,
+      "position_only_mismatched_levels": [],
+      "kind": "periodic",
+      "target_level_exact": true,
+      "target_level_api_orders": 0
+    },
+    {
+      "timestamp": "2026-12-09T12:10:00.000Z",
+      "last_block_number": 1251283020,
+      "api_orders": 11905,
+      "api_levels": 9099,
+      "membership_and_size_exact": true,
+      "exact_levels": 9099,
+      "position_exact": true,
+      "position_only_mismatched_levels": [],
+      "kind": "periodic",
+      "target_level_exact": true,
+      "target_level_api_orders": 0
+    }
+  ],
+  "echo_after_removal": 328,
+  "echo_causes": {
+    "remove_after_nonpositive_update": 328
+  },
+  "new_reprices": 0,
+  "insert_before_tail_fallbacks": 0,
+  "checkpoint_counts": {
+    "independent_checkpoints": 7,
+    "membership_and_size_exact": 7,
+    "full_book_position_exact": 7,
+    "target_level_exact": 7
+  },
+  "side": "A",
+  "price": "60.607",
+  "target_oid": 630098926681,
+  "target_initial_size": "0.99",
+  "join": {
+    "timestamp": "2026-12-09T12:00:26.312Z",
+    "block": 1251274904,
+    "seq": 178
+  },
+  "fill": {
+    "timestamp": "2026-12-09T12:00:31.004Z",
+    "block": 1251274972,
+    "seq": 657
+  },
+  "time_to_fill_ms": 4692,
+  "event_counts": {
+    "add_ahead_alo": 3,
+    "add_behind": 22,
+    "cancel_ahead": 25,
+    "cancel_behind": 14,
+    "fill_ahead": 6,
+    "join": 1,
+    "target_fill": 1
+  },
+  "trace_rows": 72,
+  "selection": {
+    "rule": "Fresh NEW in the first half, still resting at its side\u2019s touch at the end of its join block; fully filled as maker in a later block without a target reprice or unaccounted size change; native level order exact at all checkpoints. Among candidates showing an ALO insert, a cancel and a maker fill ahead, most ahead-changing events wins, then earliest (join block, seq, oid).",
+    "candidate_count": 19,
+    "win_score": 34,
+    "rejected_at_join_or_fill_snapshot": [],
+    "touch_joins": 4291,
+    "maker_final_removals_at_join_level": 82,
+    "excluded_for_nonlocal_fixture_context": 0,
+    "candidates_after_periodic_level_verification": 82,
+    "ranked_candidates": 19
+  },
+  "trade_join": {
+    "trade_rows": 1118,
+    "maker_rows": 559,
+    "maker_rows_with_exact_oid_price_timestamp": 559,
+    "maker_rows_matched_by_quantity_and_unique_block": 553,
+    "maker_row_match_rate": 0.9892665474060823,
+    "matched_rows_with_same_side": 553,
+    "rejected_maker_rows_by_reason": {
+      "ambiguous_partial_allocation": 6
+    },
+    "size_decrease_diffs": 79047,
+    "size_decrease_diffs_with_maker_fill": 553,
+    "method": "Exact maker OID, side, price and UTC millisecond, reconciled in one block by quantity."
+  },
+  "l2": {
+    "method": "Block-close total depth plus same-price/side maker prints counted once. The outer envelope is 0 to visible depth minus the known size of our resting order; offsetting adds and pulls within a block can be hidden. For a narrower illustration calibrated to the L4 join-block value, treat other maker prints as queue progress, assign every unexplained net decrease ahead (lower) or behind (upper), and place net additions behind (lower) or potentially ahead (upper). L2 cannot identify ALO inserts. These scenarios are not universal bounds; the shaded depth-only envelope is.",
+    "rows": 25,
+    "block_closes_outside_illustrative_scenarios": 0,
+    "first_block_l4_size_ahead": "1290.78",
+    "first_block_level_total_size": "1454.00",
+    "same_price_side_maker_quantity": "500.00"
+  },
+  "usage": {
+    "empty_cache_api_requests": 25,
+    "empty_cache_estimated_credits": 58
+  }
+}

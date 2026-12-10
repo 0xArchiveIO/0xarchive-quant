@@ -1,0 +1,45 @@
+{
+  "purpose": "Regression excerpt: a zero update removes the resting OID; the same-block remove is a legal echo.",
+  "snapshot_timestamp": "2026-12-09T12:00:00Z",
+  "snapshot_last_block_number": 1251274545,
+  "resting_order": {
+    "oid": 630098352167,
+    "side": "A",
+    "price": 60.683,
+    "size": 73.12,
+    "timestamp": 1796817595202
+  },
+  "diffs": [
+    {
+      "oid": 630098352167,
+      "side": "A",
+      "price": 60.683,
+      "timestamp": "2026-12-09T12:00:00.114Z",
+      "block_number": 1251274547,
+      "seq": 1017,
+      "coin": "SOL",
+      "diff_type": "update",
+      "new_size": 0.0
+    },
+    {
+      "oid": 630098352167,
+      "side": "A",
+      "price": 60.683,
+      "timestamp": "2026-12-09T12:00:00.114Z",
+      "block_number": 1251274547,
+      "seq": 1020,
+      "coin": "SOL",
+      "diff_type": "remove",
+      "new_size": null
+    }
+  ],
+  "maker": {
+    "order_id": 630098352167,
+    "side": "A",
+    "price": "60.683",
+    "size": "73.12",
+    "timestamp": "2026-12-09T12:00:00.114Z",
+    "trade_id": 1072191395905641,
+    "crossed": false
+  }
+}
