@@ -17,6 +17,8 @@ from email.utils import parsedate_to_datetime
 
 import requests
 
+from replay import GapError
+
 # The key is only ever sent to this origin, over HTTPS, with redirects refused.
 API = "https://api.0xarchive.io"
 
@@ -206,21 +208,27 @@ class Client:
         params = dict(params or {})
         seen = set()
         while True:
-            body = self.get(path, params, kind)
+            try:
+                body = self.get(path, params, kind)
+            except SystemExit as exc:
+                if seen:
+                    raise GapError(f"Pagination failed on {path}: {exc}") from exc
+                raise
             data = body.get("data")
-            if data is None:
-                data = []
-            if not isinstance(data, list):
-                sys.exit(f"Expected a list of rows on {path}")
-            yield from data
             meta = body.get("meta") or {}
+            if not isinstance(data, list):
+                raise GapError(f"Expected a page of rows on {path}")
+            if meta.get("count") is not None and meta["count"] != len(data):
+                raise GapError(f"Page row count mismatch on {path}")
             cursor = meta.get("next_cursor")
-            if meta.get("has_more") is False or (not cursor and not meta.get("has_more")):
-                return
+            more = meta.get("has_more")
+            if (more is False and cursor) or (more is True and not cursor) or (cursor and not data):
+                raise GapError(f"Inconsistent pagination on {path}")
+            if cursor and cursor in seen:
+                raise GapError(f"Repeated cursor on {path}")
+            yield from data
             if not cursor:
-                sys.exit(f"{path} reported more rows but no cursor; stopping rather than truncating.")
-            if cursor in seen:
-                sys.exit(f"{path} repeated a cursor; stopping rather than looping.")
+                return
             seen.add(cursor)
             params["cursor"] = cursor
 

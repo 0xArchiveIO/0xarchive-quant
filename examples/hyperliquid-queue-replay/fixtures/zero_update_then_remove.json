@@ -1,5 +1,5 @@
 {
-  "purpose": "Regression excerpt: strict replay rejects the second removal, not a complete target level or successful replay.",
+  "purpose": "Regression excerpt: a zero update removes the resting OID; the same-block remove is a legal echo.",
   "snapshot_timestamp": "2026-12-09T12:00:00Z",
   "snapshot_last_block_number": 1251274545,
   "resting_order": {
