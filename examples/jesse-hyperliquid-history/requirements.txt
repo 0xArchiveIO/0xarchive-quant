@@ -1,0 +1,6 @@
+jesse==3.7.5
+matplotlib
+fonttools
+numpy
+requests
+pytest
