@@ -1,0 +1,69 @@
+{
+  "coin": "BTC",
+  "symbol": "BTC-USD",
+  "exchange": "Custom Data",
+  "interval": "1m",
+  "start_ms": 1743465600000,
+  "end_exclusive_ms": 1796083200000,
+  "start": "2025-04-01 00:00 UTC",
+  "end_exclusive": "2026-12-01 00:00 UTC",
+  "expected_minutes": 876960,
+  "rows": 876596,
+  "missing_minutes": 364,
+  "csv": "BTC-USD_1m_jesse.csv",
+  "csv_sha256": "f26b9efddd282d8cb3a5d75c6d523bd2f12df56285212e3932e015a4b9a95a06",
+  "jesse_version": "3.7.5",
+  "jesse_scan": {
+    "valid": true,
+    "row_count": 876596,
+    "valid_row_count": 876596,
+    "first_timestamp": 1743465600000,
+    "last_timestamp": 1796083140000,
+    "missing_minutes": 364,
+    "duplicate_count": 0,
+    "ordering_failure_count": 0,
+    "timestamp_failure_count": 0,
+    "ohlcv_failure_count": 0,
+    "errors": []
+  },
+  "usage": {
+    "pages": 88,
+    "credits_from_empty_cache": 88,
+    "requests": 61,
+    "cache_hits": 27,
+    "fresh_credits": 61
+  },
+  "archive_floor": {
+    "utc": "2025-03-22 12:00 UTC",
+    "code": "range_before_coverage",
+    "status": 400,
+    "requests": 0
+  },
+  "backtest": {
+    "strategy": "1h EMA 50/200, long/short from bar 200, half balance per entry",
+    "config": {
+      "exchange": "Custom Data",
+      "starting_balance": 10000,
+      "fee": 0.00045,
+      "type": "futures",
+      "simulation_model": "perpetual_futures",
+      "annualization": 365,
+      "futures_leverage": 1,
+      "futures_leverage_mode": "cross",
+      "warm_up_candles": 0
+    },
+    "metrics": {
+      "total": 83,
+      "net_profit": 1068.3429555519135,
+      "net_profit_percentage": 10.683429555519135,
+      "max_drawdown": -19.047985171738922,
+      "win_rate": 0.3132530120481928,
+      "fee": 372.1847262562774
+    },
+    "first_candle": "2025-04-01 00:00 UTC",
+    "last_candle": "2026-11-30 23:59 UTC",
+    "equity_points": 610,
+    "first_equity": 10000.0,
+    "last_equity": 11068.342955551909
+  }
+}
