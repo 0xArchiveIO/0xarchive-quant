@@ -1,0 +1,155 @@
+{
+  "coin": "BTC",
+  "symbol": "BTC-USD",
+  "exchange": "Custom Data",
+  "interval": "1m",
+  "start_ms": 1794873600000,
+  "end_exclusive_ms": 1797379200000,
+  "start": "2026-11-17 00:00 UTC",
+  "end_exclusive": "2026-12-16 00:00 UTC",
+  "expected_minutes": 41760,
+  "rows": 41750,
+  "missing_minutes": 10,
+  "csv": "BTC-USD_1m_jesse.csv",
+  "csv_sha256": "b7e0290a1887e447f92bae3d380f967233d74deb9252c1d0272eb2f8d76736b5",
+  "jesse_version": "3.7.5",
+  "jesse_scan": {
+    "valid": true,
+    "row_count": 41750,
+    "valid_row_count": 41750,
+    "first_timestamp": 1794873600000,
+    "last_timestamp": 1797379140000,
+    "missing_minutes": 10,
+    "duplicate_count": 0,
+    "ordering_failure_count": 0,
+    "timestamp_failure_count": 0,
+    "ohlcv_failure_count": 0,
+    "errors": []
+  },
+  "usage": {
+    "pages": 5,
+    "credits_from_empty_cache": 5,
+    "requests": 0,
+    "cache_hits": 5,
+    "fresh_credits": 0
+  },
+  "archive_floor": {
+    "utc": "2025-03-22 12:00 UTC",
+    "code": "range_before_coverage",
+    "status": 400,
+    "requests": 0
+  },
+  "cold_run": {
+    "pages": 5,
+    "credits_from_empty_cache": 5,
+    "requests": 5,
+    "cache_hits": 0,
+    "fresh_credits": 5
+  },
+  "native": {
+    "url": "https://api.hyperliquid.xyz/info",
+    "request": {
+      "type": "candleSnapshot",
+      "req": {
+        "coin": "BTC",
+        "interval": "1m",
+        "startTime": 1794858509791,
+        "endTime": 1797450509791
+      }
+    },
+    "requests": 0,
+    "requests_from_empty_cache": 1,
+    "count": 5000,
+    "earliest": "2026-12-13 08:29 UTC",
+    "latest": "2026-12-16 19:48 UTC",
+    "earliest_ms": 1797150540000,
+    "latest_ms": 1797450480000,
+    "archive_recheck_requests": 0,
+    "archive_recheck_credits": 0
+  },
+  "jesse_modes": {
+    "source": "jesse/info.py:447-460,704-720",
+    "driver": "jesse/modes/import_candles_mode/drivers/Hyperliquid/HyperliquidPerpetualMain.py:42",
+    "Hyperliquid Perpetual": {
+      "backtesting": false,
+      "live_trading": true
+    },
+    "Custom Data": {
+      "backtesting": true,
+      "live_trading": false
+    }
+  },
+  "overlap": {
+    "start": "2026-12-13 08:29 UTC",
+    "end_exclusive": "2026-12-16 00:00 UTC",
+    "minutes": 3811,
+    "volume_abs_and_rel_tol": 1e-09,
+    "worst": {
+      "open": {
+        "absolute_delta": 1.0,
+        "utc": "2026-12-13 10:04 UTC"
+      },
+      "close": {
+        "absolute_delta": 5.0,
+        "utc": "2026-12-14 16:47 UTC"
+      },
+      "high": {
+        "absolute_delta": 13.0,
+        "utc": "2026-12-15 18:06 UTC"
+      },
+      "low": {
+        "absolute_delta": 6.0,
+        "utc": "2026-12-14 22:48 UTC"
+      },
+      "volume": {
+        "absolute_delta": 3.751665644813329e-12,
+        "utc": "2026-12-13 10:33 UTC"
+      },
+      "trade_count": {
+        "absolute_delta": 0,
+        "utc": null
+      }
+    },
+    "price_mismatches": {
+      "open": 3,
+      "close": 4,
+      "high": 6,
+      "low": 7
+    },
+    "matched": 3794,
+    "mismatched": 17,
+    "missing_archive_only": 0,
+    "missing_native_only": 0,
+    "missing_both": 0,
+    "ohlc_mismatches": 17,
+    "volume_mismatches": 0,
+    "trade_count_mismatches": 0
+  },
+  "backtest": {
+    "strategy": "1h EMA 50/200, long/short from bar 200, half balance per entry",
+    "config": {
+      "exchange": "Custom Data",
+      "starting_balance": 10000,
+      "fee": 0.00045,
+      "type": "futures",
+      "simulation_model": "perpetual_futures",
+      "annualization": 365,
+      "futures_leverage": 1,
+      "futures_leverage_mode": "cross",
+      "warm_up_candles": 0
+    },
+    "metrics": {
+      "total": 1,
+      "net_profit": 1224.3530469002874,
+      "net_profit_percentage": 12.243530469002874,
+      "max_drawdown": -4.948037875232069,
+      "win_rate": 1.0,
+      "fee": 3.9472648597080022
+    },
+    "first_candle": "2026-11-17 00:00 UTC",
+    "last_candle": "2026-12-15 23:59 UTC",
+    "equity_points": 30,
+    "first_equity": 10000.0,
+    "last_equity": 11224.353046900289
+  }
+}
