@@ -119,6 +119,8 @@ The mirror's random and stale nulls redraw at the trader's own holding period (d
 
 [examples/hyperliquid-queue-replay](examples/hyperliquid-queue-replay/) follows one Hyperliquid SOL ask through the queue from L4 order-level data: 25 cancels, 3 ALO inserts and 6 fills ahead of it before it filled 4.69 seconds after joining. The rebuilt book matched the API's full book at all 7 checks, and the script stops on out-of-order events or references to orders it never saw.
 
+[examples/jesse-hyperliquid-history](examples/jesse-hyperliquid-history/) writes Hyperliquid one-minute candles in the CSV format Jesse's Custom Data import reads, so Jesse can backtest Hyperliquid past the 5,000 candles Hyperliquid's own API keeps. Jesse 3.7.5's CSV check accepted all 876,596 candles from April 2025 to November 2026, and an unmodified Jesse backtest ran on them. The default 29-day export costs about 5 credits.
+
 ## Market data skill: 0xarchive
 
 The original skill: one authenticated request to one live market-data answer, with no runtime dependency beyond `curl` and `jq`.
