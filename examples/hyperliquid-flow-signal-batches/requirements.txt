@@ -1,0 +1,4 @@
+matplotlib>=3.7
+msgspec>=0.19
+requests>=2.31
+pytest>=7

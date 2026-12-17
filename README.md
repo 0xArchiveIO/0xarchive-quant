@@ -121,6 +121,8 @@ The mirror's random and stale nulls redraw at the trader's own holding period (d
 
 [examples/jesse-hyperliquid-history](examples/jesse-hyperliquid-history/) writes Hyperliquid one-minute candles in the CSV format Jesse's Custom Data import reads, so Jesse can backtest Hyperliquid past the 5,000 candles Hyperliquid's own API keeps. Jesse 3.7.5's CSV check accepted all 876,596 candles from April 2025 to November 2026, and an unmodified Jesse backtest ran on them. The default 29-day export costs about 5 credits.
 
+[examples/hyperliquid-flow-signal-batches](examples/hyperliquid-flow-signal-batches/) runs one flow trigger on a day of Hyperliquid BTC trades two ways: after every trade, and once per execution millisecond. On December 16, 2026 (UTC), 23 of 514 per-trade signals at $1M (4.5%) had no same-side signal at that timestamp's close, and shuffling the trades inside each timestamp changed the per-trade signal sequence in 172 of 200 trials and the grouped one in none.
+
 ## Market data skill: 0xarchive
 
 The original skill: one authenticated request to one live market-data answer, with no runtime dependency beyond `curl` and `jq`.
