@@ -419,7 +419,7 @@ Prices come from each venue's public market data. 0xArchive is not affiliated wi
 
 ### SEC EDGAR filings (`/v1/sec`)
 
-Every filing in SEC EDGAR's electronic archive, one item per filing with every filer, its form, its Form 8-K items, and its acceptance time to the second (UTC); each company's reported XBRL values as known at any past time; and, for companies with a HIP-3 market, what the perp did after each filing. Source: SEC EDGAR. 0xArchive is not affiliated with or endorsed by the SEC. Build, Pro, Scale and Enterprise plans, 1 credit per request; a Free key gets 403 `forbidden` with `required_plans`. REST only: there is no WebSocket channel.
+Every filing in SEC EDGAR's electronic archive, one item per filing with every filer, its form, its Form 8-K items, and its acceptance time to the second (UTC); each company's reported XBRL values as known at any past time; and, for companies with a HIP-3 market, what the perp did after each filing. Source: SEC EDGAR. 0xArchive is not affiliated with or endorsed by the SEC. Build, Pro, Scale and Enterprise plans, 1 credit per request; a Free key gets 403 `forbidden` with `required_plans`. REST only: there is no WebSocket channel. Full guide: [SEC EDGAR](https://docs.0xarchive.io/sec-edgar).
 
 | Endpoint | Params | Notes |
 |----------|--------|-------|
