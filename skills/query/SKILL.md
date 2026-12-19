@@ -1,13 +1,13 @@
 ---
 name: 0xarchive
-version: 1.22.0
+version: 1.23.0
 description: >
   Query historical and real-time crypto market data from 0xArchive across two venues: Hyperliquid and Lighter.
   Lighter has two deployments: mainnet at /v1/lighter and Robinhood Chain at /v1/rh-lighter (USDG-quoted, e.g. BTC, AAPL-USDG).
   Hyperliquid includes HIP-3 builder perps (/v1/hyperliquid/hip3), HIP-4 outcome markets (/v1/hyperliquid/hip4), and Spot (/v1/hyperliquid/spot, e.g. HYPE-USDC).
   Covers orderbooks, trades, candles, funding, open interest, liquidations, account positions, outcome markets, TWAP, CVD, breadth, trade intent, USDC flows, positioning, the momentum factor, webhooks, and data quality; data types are route-specific.
   Also covers sports odds (/v1/sports): main game lines (moneyline, spread, total) matched across venues, with each venue's prices as implied probability, decimal and American odds, and fee-inclusive prices.
-  Also covers SEC EDGAR filings (/v1/sec): every company filing with its acceptance time to the second, each company's reported XBRL values as known at any past time, and, for companies with a HIP-3 market, what the perp did after each filing (/v1/hyperliquid/hip3/filings).
+  Also covers SEC EDGAR filings (/v1/sec): every company filing with its acceptance time to the second, each company's reported XBRL values as known at any past time, the text of each filing's documents, and, for companies with a HIP-3 market, what the perp did after each filing (/v1/hyperliquid/hip3/filings).
   WebSocket support is channel-specific and GET /v1/capabilities lists it per venue and data type: Lighter orderbook, trades, open interest, and funding stream live on both deployments; Lighter candles and L3 are replay-only; L4 channels replay on Hyperliquid core, HIP-3, HIP-4, and Spot.
   Use in Claude Code, Codex, and SKILL.md-compatible agents for market data, orderbooks, trades, candles, funding, prices, positions, real-time streams, prediction markets, or spot pairs on Hyperliquid, HIP-3, HIP-4, Hyperliquid Spot, Lighter, or Lighter on Robinhood Chain.
 allowed-tools: Bash
@@ -212,7 +212,7 @@ Coin names are **case-sensitive** and carry the builder prefix (e.g., `xyz:SP500
 
 ### Build-and-above datasets
 
-Trade intent, USDC flows, breadth above the moving average, positioning, the momentum factor, and SEC filings and facts come with the Build, Pro, Scale and Enterprise plans. A Free key gets 403 `forbidden` with `datatype`, `required_plans` and `upgrade_url`, and is not charged. USDC flows bill 1 credit per 1,000 rows; the others 1 credit per request. None has a WebSocket channel. SEC filings and facts are described in [SEC EDGAR filings](#sec-edgar-filings-v1sec).
+Trade intent, USDC flows, breadth above the moving average, positioning, the momentum factor, and SEC filings, facts and filing text come with the Build, Pro, Scale and Enterprise plans. A Free key gets 403 `forbidden` with `datatype`, `required_plans` and `upgrade_url`, and is not charged. USDC flows bill 1 credit per 1,000 rows; the others 1 credit per request. None has a WebSocket channel. SEC filings, facts and filing text are described in [SEC EDGAR filings](#sec-edgar-filings-v1sec).
 
 - **Trade intent** (`/trade-intent/{symbol}` on Hyperliquid and HIP-3): `interval` is `1s`, `5s`, `15s`, `1m`, `5m`, `15m`, `1h` (default), `4h` or `1d`; `limit` up to 2,000 buckets. Hourly intervals start 2025-05-25 15:00 UTC (HIP-3 2025-10-13 12:00 UTC), minute intervals 2026-07-14, second intervals cover the last 3 days. Both sides of every trade count; market makers are in `mm_usd`. Winners and losers are aggregates over the trailing 72 hours, never wallets. A market idle for more than 7 days has no buckets: a gap, not zero. Set `start` and `end` when paging and stop when `next_cursor` is absent, even on an empty page. Buckets with `is_final: false` can still change.
 - **USDC flows** (`/usdc-flows`, `/usdc-flows/volume`, Hyperliquid only): from 2025-09-27 09:33 UTC. `kind` is `deposit`, `withdraw`, `evm_in` or `evm_out`. A page reads at most 31 days, so with a high `min_usd` it can be empty and still have `has_more: true`: stop on the cursor, not on a short page. Events in the last 3 hours can still be added; re-read that span and deduplicate on `id`. `/volume` refuses `min_usd` and `kind`.
@@ -425,6 +425,8 @@ SEC EDGAR filings from 1980, each with its acceptance time to the second (UTC), 
 |----------|--------|-------|
 | `GET /sec/filings` | `cik`, `ticker` or `market` (at most one), `form`, `items`, `start`, `end`, `limit`, `cursor` | Filings newest first by `accepted_at`. Without a company the window defaults to the 30 days before `end`. With one and no `start`, the company's filings newest first, paged back through its whole history to 1980-01-02 (each page reads at most one 1,460-day window back from the cursor or `end`). `limit` up to 200 (default 50) |
 | `GET /sec/filings/{accession}` | -- | One filing (`0001045810-26-000088`) with every filer. 404 `not_found` when not held |
+| `GET /sec/filings/{accession}/documents` | -- | Every document of the filing by `seq` (1 is the filing itself, then exhibits and attachments): `type`, `filename`, `description`, `markup`, `size`, `text_available`, `text_length`, `original_length`, `text_omitted`, and SEC's copy as `url`. Not paged |
+| `GET /sec/filings/{accession}/documents/{seq}` | `format`, `limit`, `cursor` | One document's text (`format=text`, the default) or the document as filed (`format=original`), up to `limit` characters a call (1,000 to 1,000,000, default 1,000,000) |
 | `GET /sec/facts` | `cik` or `ticker` (one required), `concept` (required), `unit`, `start`, `end`, `as_of` | One value per period of one XBRL concept (`NetIncomeLoss`, or with its taxonomy `us-gaap:NetIncomeLoss`). `start` and `end` bound the period end (the UTC date counts). Not paged: more than 20,000 reports answers 400, so pass `unit` or narrow the window |
 | `GET /sec/companies` | `q`, `limit` | Companies by CIK, ticker or part of the name, with their tickers, exchanges, SIC and Hyperliquid markets. Without `q`, the companies that have a market. `limit` up to 100 (default 20) |
 | `GET /hyperliquid/hip3/filings` | `symbol`, `form`, `items`, `start`, `end`, `limit`, `cursor` | Filings of companies with a HIP-3 market, each with `markets[]`: `symbol`, `cik` and `reaction`. Without `symbol` the window defaults to the 30 days before `end`; with it, from the first HIP-3 order book |
@@ -436,6 +438,7 @@ SEC EDGAR filings from 1980, each with its acceptance time to the second (UTC), 
 - Reactions: `reaction` is null until measured, else `status` (`measuring` until every point has passed, then `final`), `measured_at`, and five points: `at` (acceptance), `5m`, `1h`, `24h` and `next_open` (the next 09:30 ET regular US equity open). Each point has `time`, `mid` (the HIP-3 order book's mid, not a trade), `book_time` (when that book was read, at or before the point) and, except `at`, `move_pct` (percent from the mid at acceptance, 2 decimals). A point with no mid in the 15 minutes before it, or not yet passed, is null, never 0. `symbol` keeps only that market's reaction and sets `meta.venue` and `meta.symbol`.
 - Coverage (exact): filings from 1980-01-02 05:00 UTC (the first acceptance time in SEC's archive), facts from 2009-04-15 (the first filing date in SEC's company facts; the values cover earlier periods too), HIP-3 filings from 2026-02-16 16:57 UTC (the first HIP-3 order book). A HIP-3 window that starts earlier is served from the floor with `meta.coverage_from` and `meta.notice`; earlier filings of those companies are on `/sec/filings`.
 - Paging: `/sec/filings` and `/hyperliquid/hip3/filings` always set `meta.has_more`; pass `meta.next_cursor` back as `cursor` with the same filters until `has_more` is false. A page can hold fewer filings than `limit`, or none, while `has_more` is true (a company's walk reads one window per page): stop on the cursor, never on a short or empty page. `end` alone with a company pages back from `end`. An explicit `start` more than 1,460 days before `end` answers 400 `historical_range_exceeded`, and its message says how to page. A malformed cursor answers 400 `invalid_cursor`.
+- Filing text: list a filing's documents, then read the one you need: `seq` 1 is the filing itself, and on an 8-K `EX-99.1` is usually the press release. `format=text` takes the markup out (HTML as lines with tab-separated table cells, XML such as ownership forms and 13F tables as `path: value` lines, old plain-text filings as filed); `format=original` returns the HTML, XML or plain text as filed. A page carries `offset`, `length` and `text_length`; pass `meta.next_cursor` back as `cursor`, with the same `format`, until `meta.has_more` is false. Images, PDFs, spreadsheets and archives (`attachment`), raw XBRL (`xbrl`; the values are at `/sec/facts`), machine-readable data (`data`) and empty documents (`empty`) are listed with `text_omitted` and no text, and reading one answers 404 `not_found` naming SEC's copy. Filing text is being loaded from SEC's daily feed archive (1995-09-15 onward, with some filings back to 1992-07-28; the archive has no files for 1996-04-01 to 1996-09-30); coverage grows daily until complete. New filings are readable about a minute after acceptance. A filing whose text is not held yet lists no documents and says why in `meta.notice`. These two routes can go live after the others: until then they answer `route_not_found`.
 - Webhook: `sec.filing` delivers each filing when 0xArchive first holds it, usually within a minute of acceptance; a filing the live poll misses is added by the nightly refresh and delivered then. Filters: `form`, `items`, `cik`, `ticker` and `market`; `data.filing` is the filing exactly as `GET /sec/filings/{accession}` returns it. `GET /v1/webhooks/event-types` lists it on the plans that include SEC filings.
 
 ### WebSocket Channels
@@ -715,7 +718,7 @@ done
 
 ## Tier Limits
 
-Every tier, Free included, has every symbol, order book depth, Lighter granularity (including `tick`), WebSocket channel and data type, with two exceptions: the live `mempool` channel on `wss://stream.0xarchive.io/ws` comes with Pro, Scale and Enterprise, and trade intent, USDC flows, breadth above the moving average, positioning, the momentum factor, and SEC filings and facts come with Build, Pro, Scale and Enterprise. Tiers otherwise differ in credits, history window, request rate, and connection limits.
+Every tier, Free included, has every symbol, order book depth, Lighter granularity (including `tick`), WebSocket channel and data type, with two exceptions: the live `mempool` channel on `wss://stream.0xarchive.io/ws` comes with Pro, Scale and Enterprise, and trade intent, USDC flows, breadth above the moving average, positioning, the momentum factor, and SEC filings, facts and filing text come with Build, Pro, Scale and Enterprise. Tiers otherwise differ in credits, history window, request rate, and connection limits.
 
 From November 23, 2026, after an account's first 30 days (counted from sign-up), Free data runs through yesterday (UTC): today's data and live streams need Build, and replays of past days stay on Free. In its first 30 days an account keeps today's data.
 
@@ -792,6 +795,14 @@ curl -s -H "x-api-key: $OXARCHIVE_API_KEY" -H "0xArchive-Version: 2026-10-01" \
 curl -s -H "x-api-key: $OXARCHIVE_API_KEY" -H "0xArchive-Version: 2026-10-01" \
   "https://api.0xarchive.io/v1/hyperliquid/hip3/filings?symbol=xyz:NVDA&form=8-K&items=2.02&limit=4" \
   | jq '.data[] | {accession, accepted_at, reactions: [.markets[] | {symbol, status: .reaction.status, at: .reaction.at.mid, m5: .reaction["5m"].move_pct, h1: .reaction["1h"].move_pct, h24: .reaction["24h"].move_pct}]}'
+
+# SEC EDGAR: the documents of NVIDIA's earnings 8-K, then the first 5,000 characters of its press release (EX-99.1)
+curl -s -H "x-api-key: $OXARCHIVE_API_KEY" -H "0xArchive-Version: 2026-10-01" \
+  "https://api.0xarchive.io/v1/sec/filings/0001045810-26-000088/documents" \
+  | jq '.data[] | {seq, type, filename, text_length, text_omitted}'
+curl -s -H "x-api-key: $OXARCHIVE_API_KEY" -H "0xArchive-Version: 2026-10-01" \
+  "https://api.0xarchive.io/v1/sec/filings/0001045810-26-000088/documents/2?limit=5000" \
+  | jq -r '.data.text, "next_cursor: \(.meta.next_cursor)"'
 
 # SEC EDGAR: a company's quarterly net income as it was known on a date (a revised value appears only after the filing that revised it)
 curl -s -H "x-api-key: $OXARCHIVE_API_KEY" -H "0xArchive-Version: 2026-10-01" \
