@@ -214,7 +214,7 @@ Shown in the Claude Code form. In ChatGPT Codex, write `$0xarchive` in place of 
 - **Market Summary** -- Price, funding, OI, volume, and liquidations in one call
 - **Data Quality** -- Coverage, latency, SLA, incidents
 - **Sports Odds** -- Main game lines (moneyline, spread, total) matched across venues, one canonical event per game: leagues, venues and their coverage, events, each venue's prices now or at an instant, and every recorded price change over a window. Each venue's coverage starts at its `available_from` in `GET /v1/sports/venues`. Every plan, Free included.
-- **SEC EDGAR Filings** -- Every filing in SEC EDGAR's electronic archive with its acceptance time to the second (from 1980-01-02 05:00 UTC), each company's reported XBRL values as known at any past time (filings from 2009-04-15), and, for companies with a HIP-3 market, the perp's mid at acceptance and +5 minutes, +1 hour, +24 hours and the next US open (from 2026-02-16 16:57 UTC). Source: SEC EDGAR. Build plan and above.
+- **SEC EDGAR Filings** -- SEC EDGAR filings from 1980-01-02 05:00 UTC, each with its acceptance time to the second, each company's reported XBRL values as known at any past time (filings from 2009-04-15), and, for companies with a HIP-3 market, the perp's mid at acceptance and +5 minutes, +1 hour, +24 hours and the next US open (from 2026-02-16 16:57 UTC). Source: SEC EDGAR. Build plan and above.
 
 ### Data Catalog
 
