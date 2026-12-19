@@ -212,7 +212,7 @@ Shown in the Claude Code form. In ChatGPT Codex, write `$0xarchive` in place of 
 - **Freshness** -- Per-data-type lag and last-updated timestamps
 - **Market Summary** -- Price, funding, OI, volume, and liquidations in one call
 - **Data Quality** -- Coverage, latency, SLA, incidents
-- **Sports Odds** -- Main game lines (moneyline, spread, total) matched across venues, one canonical event per game: leagues, venues and their coverage, events, each venue's prices now or at an instant, and every price change over a window. Each venue's coverage starts at its `available_from` in `GET /v1/sports/venues`. Every plan, Free included.
+- **Sports Odds** -- Main game lines (moneyline, spread, total) matched across venues, one canonical event per game: leagues, venues and their coverage, events, each venue's prices now or at an instant, and every recorded price change over a window. Each venue's coverage starts at its `available_from` in `GET /v1/sports/venues`. Every plan, Free included.
 
 ### Data Catalog
 
