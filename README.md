@@ -194,6 +194,7 @@ Shown in the Claude Code form. In ChatGPT Codex, write `$0xarchive` in place of 
 | `/0xarchive HIP-4 outcome candles last day` | HIP-4 implied-probability OHLCV |
 | `/0xarchive verify wallet 0x...` | SIWE sign-in for an existing wallet account |
 | `/0xarchive moneyline odds for the next NFL game` | Each sports venue's prices for the game: implied probability, American odds, and the fee-inclusive price |
+| `/0xarchive NVIDIA earnings filings and the xyz:NVDA reaction` | SEC EDGAR 8-Ks with their acceptance times, and the HIP-3 perp's move after each |
 
 ### Data Available
 
@@ -213,6 +214,7 @@ Shown in the Claude Code form. In ChatGPT Codex, write `$0xarchive` in place of 
 - **Market Summary** -- Price, funding, OI, volume, and liquidations in one call
 - **Data Quality** -- Coverage, latency, SLA, incidents
 - **Sports Odds** -- Main game lines (moneyline, spread, total) matched across venues, one canonical event per game: leagues, venues and their coverage, events, each venue's prices now or at an instant, and every recorded price change over a window. Each venue's coverage starts at its `available_from` in `GET /v1/sports/venues`. Every plan, Free included.
+- **SEC EDGAR Filings** -- SEC EDGAR filings from 1980-01-02 05:00 UTC, each with its acceptance time to the second, each company's reported XBRL values as known at any past time (filings from 2009-04-15), and, for companies with a HIP-3 market, the perp's mid at acceptance and +5 minutes, +1 hour, +24 hours and the next US open (from 2026-02-16 16:57 UTC). Source: SEC EDGAR. Build plan and above.
 
 ### Data Catalog
 
