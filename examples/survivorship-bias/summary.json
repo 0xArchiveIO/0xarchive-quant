@@ -1,0 +1,83 @@
+{
+  "first_day_utc": "2026-01-01",
+  "last_day_utc": "2026-12-19",
+  "days": 353,
+  "snapshot_utc": "2026-12-21T01:40:56Z",
+  "catalog_size": 235,
+  "distinct_markets": 198,
+  "distinct_survivors": 178,
+  "initial_counts": [
+    187,
+    167
+  ],
+  "final_counts": [
+    178,
+    178
+  ],
+  "first_eligible_day_new_listings": {
+    "AXS": "2026-01-19",
+    "AZTEC": "2026-02-13",
+    "CASHCAT": "2026-07-12",
+    "CHIP": "2026-04-23",
+    "DASH": "2026-01-19",
+    "GRAM": "2026-07-03",
+    "PONS": "2026-09-01",
+    "SKR": "2026-01-23",
+    "USELESS": "2026-09-09",
+    "XMR": "2026-01-16",
+    "XTEN": "2026-10-28"
+  },
+  "omitted_last_trade_day": {
+    "ARK": "2026-06-25",
+    "BLAST": "2026-05-25",
+    "CHILLGUY": "2026-05-25",
+    "DOOD": "2026-06-25",
+    "FTT": "2026-05-25",
+    "FXS": "2026-01-06",
+    "IP": "2026-06-29",
+    "MAV": "2026-05-05",
+    "MAVIA": "2026-05-05",
+    "MEW": "2026-05-05",
+    "OM": "2026-02-23",
+    "PNUT": "2026-12-17",
+    "PROMPT": "2026-05-05",
+    "SCR": "2026-05-05",
+    "TON": "2026-06-15",
+    "TST": "2026-05-25",
+    "USTC": "2026-05-05",
+    "VINE": "2026-08-26",
+    "YZY": "2026-05-05",
+    "ZEREBRO": "2026-05-05"
+  },
+  "omitted_count": 20,
+  "point_in_time": {
+    "return_pct": -48.20137649538702,
+    "max_drawdown_pct": -61.87598394618161
+  },
+  "survivors": {
+    "return_pct": -47.684950159828745,
+    "max_drawdown_pct": -61.663445037899976
+  },
+  "new_listing_count": 11,
+  "gap_extremes_pp": {
+    "min": {
+      "day": "2026-05-07",
+      "gap": -0.5705071425900474
+    },
+    "max": {
+      "day": "2026-03-17",
+      "gap": 1.1692995705109297
+    }
+  },
+  "survivors_minus_point_in_time_pp": {
+    "return": 0.5164263355582719,
+    "max_drawdown": 0.2125389082816369
+  },
+  "archive_pages": 257,
+  "estimated_credits": 262,
+  "capability_floors_utc": {
+    "trades": "2023-04-15T03:31:00.000Z",
+    "candles": "2025-03-22T12:00:00.000Z"
+  },
+  "verified_terminal_markets": 20
+}

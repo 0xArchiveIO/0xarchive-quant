@@ -123,6 +123,8 @@ The mirror's random and stale nulls redraw at the trader's own holding period (d
 
 [examples/hyperliquid-flow-signal-batches](examples/hyperliquid-flow-signal-batches/) runs one flow trigger on a day of Hyperliquid BTC trades two ways: after every trade, and once per execution millisecond. On December 16, 2026 (UTC), 23 of 514 per-trade signals at $1M (4.5%) had no same-side signal at that timestamp's close, and shuffling the trades inside each timestamp changed the per-trade signal sequence in 172 of 200 trials and the grouped one in none.
 
+[examples/survivorship-bias](examples/survivorship-bias/) compares two equal-weight baskets of Hyperliquid core perps from January 1 through December 19, 2026. Excluding 20 later-delisted contracts improved gross return from -48.20% to -47.68% and reduced maximum drawdown by 0.21 percentage points.
+
 ## Market data skill: 0xarchive
 
 The original skill: one authenticated request to one live market-data answer, with no runtime dependency beyond `curl` and `jq`.
