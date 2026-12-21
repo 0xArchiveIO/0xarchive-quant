@@ -104,12 +104,12 @@ def load(client):
     names = SNAPSHOT['survivors'] + SNAPSHOT['delisted']
     require(set(SNAPSHOT['omitted']) <= set(SNAPSHOT['delisted']), 'invalid omission list')
     require(len(names) == len(set(names)), 'duplicate snapshot symbol')
-    caps = client.get('/v1/capabilities', kind='flat')['data']
+    caps = client.get('/v1/capabilities', kind='catalog')['data']
     floors = {x['datatype']: x['available_from'] for x in caps if x['venue'] == 'hyperliquid'
               and x['datatype'] in ('trades', 'candles')}
     require(set(floors) == {'trades', 'candles'} and all(
         datetime.fromisoformat(x).date() <= START - DAY for x in floors.values()), 'coverage floor')
-    registry = client.get('/v1/symbols', {'exchange': 'hyperliquid'}, kind='flat')['symbols']
+    registry = client.get('/v1/symbols', {'exchange': 'hyperliquid'}, kind='catalog')['symbols']
     coverage = {x['symbol']: x['coverage_by_type'] for x in registry if x['exchange'] == 'hyperliquid'}
     require(len(coverage) == len(registry) and set(names) <= coverage.keys(), 'incomplete catalog')
     prices, exits = {}, {}

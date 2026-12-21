@@ -9,7 +9,7 @@ Excluding 20 core perps that Hyperliquid later delisted raised an equal-weight b
 
 <img src="comparison.png" width="560" alt="Top: the cumulative return gap, survivors minus point-in-time, ends at +0.52 percentage points. Bottom: the survivor filter drops 20 markets at the start and none at the end.">
 
-The survivor basket led by 1.17 percentage points on March 17 and trailed by 0.57 on May 7. The filter changes the weight of every remaining contract. It doesn’t always improve the result. Differences use unrounded returns and drawdowns.
+For the March 17 holding day, survivors led by 1.17 points at the March 18 opens. For May 7, they trailed by 0.57 points at the May 8 opens. The filter changes the weight of every remaining contract. It doesn’t always improve the result. Differences use unrounded returns and drawdowns.
 
 ## Which contracts disappeared?
 
@@ -52,8 +52,8 @@ To rerun the backtest, set `OXARCHIVE_API_KEY` in your environment. The fixed da
 python backtest.py
 ```
 
-The [recorded run](summary.json) used 257 archive requests, about [262 credits](https://docs.0xarchive.io/credits). The script caches requests in `data/cache/` and writes fresh results to `data/`. The CSV gives each holding day’s two market counts, cumulative returns in percent and the gap in percentage points.
+The [recorded run](summary.json) made 257 archive requests for an estimated [260 credits](https://docs.0xarchive.io/credits): 235 credits for 235 candle requests, 25 for 20 terminal trade pages and no observed charge for two public catalog reads. The 20 `recentTrades` requests went directly to Hyperliquid and are separate from the archive total. The script caches requests in `data/cache/` and writes fresh results to `data/`. The CSV gives each holding day’s two market counts, cumulative returns in percent and the gap in percentage points.
 
-[0xArchive crypto trading data](https://docs.0xarchive.io): daily candles and trades under `/v1/hyperliquid/`. The script checks `/v1/capabilities` and each symbol’s trade start in `/v1/symbols`. It queries all 235 contracts in the frozen Hyperliquid catalog, including inactive names. Of those, 198 traded during the test. A missing day between a market’s first and last bars stops the run.
+[0xArchive crypto trading data](https://docs.0xarchive.io): daily candles and trades under `/v1/hyperliquid/`. Coverage dates come from `/v1/capabilities` and `/v1/symbols`. The script queries all 235 contracts and checks the first daily bar against the catalog’s trade start for the 198 with activity in the test. A missing day between a market’s first and last bars stops the run.
 
 [More examples](../../README.md) · [MIT code license](../../LICENSE) · [0xArchive Data License](https://0xarchive.io/policies/data-license)

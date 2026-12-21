@@ -30,6 +30,10 @@ ROWS_PER_CREDIT = {
 
 DAY_MS = 86_400_000
 MAX_WAIT_S = 120
+ACCESS_HELP = (
+    "These fixed dates require Build or above. Set `OXARCHIVE_API_KEY`, "
+    "or run `python backtest.py --chart-only` without a key."
+)
 
 
 def window(days=29, end=None):
@@ -45,7 +49,7 @@ def window(days=29, end=None):
     unless a run is still requesting its first day 24 hours after it started.
     """
     if not 1 <= days <= 30:
-        sys.exit("--days must be 1 to 30. Free keys read the most recent 30 days; the default 29 fits.")
+        sys.exit("The lookback must be between 1 and 30 days.")
     if end is None:
         end_dt = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     else:
@@ -92,7 +96,7 @@ class Client:
     def __init__(self, cache_dir="data/cache"):
         key = os.environ.get("OXARCHIVE_API_KEY")
         if not key:
-            sys.exit("Set OXARCHIVE_API_KEY first. Get a free key at https://0xarchive.io/signup")
+            sys.exit(ACCESS_HELP)
         self.session = requests.Session()
         self.session.headers.update({"X-API-Key": key, "User-Agent": "0xarchive-example"})
         self.cache_dir = cache_dir
@@ -161,13 +165,10 @@ class Client:
             if r.status_code == 429 and code == "insufficient_credits":
                 reset = _token(r.headers.get("x-credits-reset")) or "the start of your next billing month"
                 sys.exit(f"Out of monthly credits; they reset at {reset}. See https://0xarchive.io/pricing")
-            if r.status_code == 403 and "today_needs_build" in (reason, code):
-                sys.exit("This window reaches into today. Free keys read through yesterday UTC: "
-                         "leave --end unset, or use a Build key.")
-            if r.status_code == 403 and code in ("historical_depth_exceeded", "history_window_exceeded"):
-                sys.exit("This window starts more than 30 days before now. Free keys read the most recent "
-                         "30 days, measured to the second: use --days 29 or fewer with --end unset, "
-                         "or a Build key for the full archive.")
+            if r.status_code == 403 and any(token in (reason, code) for token in (
+                "today_needs_build", "historical_depth_exceeded", "history_window_exceeded"
+            )):
+                sys.exit(ACCESS_HELP)
             if (r.status_code == 429 or r.status_code >= 500) and not last:
                 wait = _retry_after(r.headers.get("Retry-After"))
                 if wait is None:
@@ -186,13 +187,15 @@ class Client:
             raise SystemExit(f"Unexpected response shape on {path}")
 
     def _tally(self, body, kind):
+        self.requests += 1
+        if kind == "catalog":  # No observed charge for /v1/capabilities or /v1/symbols.
+            return 0
         rows = (body.get("meta") or {}).get("count")
         if rows is None:
             data = body.get("data")
             rows = len(data) if isinstance(data, list) else 1
         per = ROWS_PER_CREDIT[kind]
         cost = 1 if per is None else max(1, math.ceil(rows / per))
-        self.requests += 1
         self.credits += cost
         return cost
 
