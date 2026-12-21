@@ -1,0 +1,256 @@
+{
+  "outcome": "completed",
+  "versions": {
+    "nautilus_trader": "2.0.0rc11",
+    "control": "1.231.0",
+    "requires_python": {
+      "2.0.0rc11": ">=3.13, <3.16",
+      "1.231.0": ">=3.12,<3.15"
+    },
+    "python": "3.14.9",
+    "control_python": "3.14.9",
+    "upstream": {
+      "checked_utc": "2026-12-21T16:05Z",
+      "issue": "nautechsystems/nautilus_trader#6000",
+      "issue_state": "open",
+      "issue_comments": 0,
+      "develop_head": "dc602b201aa918d4bebde868d9fd99614d077b2b",
+      "develop_last_matching_engine_commit": "fa8fb1958 (2026-12-21T04:37Z)",
+      "master_head": "94490f6e9c61db83253c19a082f45c4ab1079772 (tag v2.0.0rc11)",
+      "master_last_matching_engine_commit": "81b338a1e (2026-12-10T00:44Z)",
+      "stable_1_231_0": "27a8e54e7ac3c57d6cbf8891f0283dfbaee97317"
+    }
+  },
+  "window": {
+    "symbol": "BTC",
+    "snapshot_at": "2026-12-20T12:00:00.000Z",
+    "events_from": "2026-12-20T12:00:00.001Z",
+    "events_to_exclusive": "2026-12-20T13:00:00.000Z"
+  },
+  "selection_rule": "Candidates, by (block, maker event_index, trade_id): two opposite legs, one taker, identical time, block, price and size; one exact maker oid reduction in that block; no other effective event or maker fill at that level; pre-block depth strictly greater than trade size. Our post-only order joins behind all displayed size. Order size: smallest lot multiple >= the excess (trade size minus post-block level), capped by half the post-block level rounded down to a lot, minimum one lot. Selected: among executions passing every condition and whose post-block level is below the trade size (the false-fill-capable set), the largest excess (trade size minus post-block level), ties by (block, event_index, trade_id).",
+  "base_depth_per_side": 10,
+  "extra_level_cases": 0,
+  "stage_counts": {
+    "legs": 17030,
+    "candidates": 8515,
+    "single_legs": 0,
+    "a": 8515,
+    "b": 7795,
+    "c": 2094,
+    "d": 1691,
+    "e": 51
+  },
+  "book_exceptions": {
+    "tail_fallbacks": 0,
+    "reprices": 0,
+    "discarded_positive_updates": 0,
+    "location_conflicts": 0,
+    "negative_sizes": 0,
+    "echoes": 4367
+  },
+  "reconciliation": {
+    "end_snapshot_at": "2026-12-20T13:00:00.000Z",
+    "levels_compared": 24517,
+    "levels_equal": 24517,
+    "levels_unequal": 0,
+    "max_abs_diff": "0",
+    "end_snapshot_block": 1264681986,
+    "last_replayed_block": 1264681986,
+    "end_millisecond_events_applied": 0,
+    "end_millisecond_events_beyond_snapshot": 0
+  },
+  "selected": {
+    "block": 1264637671,
+    "time_utc": "2026-12-20T12:06:44.185Z",
+    "price": "46499",
+    "size": "1.02618",
+    "maker_side": "A",
+    "taker_side": "B",
+    "level_before": "1.13288",
+    "level_after": "0.10670",
+    "queue_ahead": "1.13288",
+    "order_size": "0.05335",
+    "excess_if_subtracted_twice": "0.91948",
+    "event_index": 11,
+    "trade_id": "228990948331363"
+  },
+  "delay_ms": {
+    "1ms": 1,
+    "block": 69
+  },
+  "block_gaps": {
+    "positive_gaps": 40649,
+    "equal_time_pairs": 0,
+    "missing_block_numbers": 9475,
+    "median_ms": "69",
+    "replay_delay_ms": 69,
+    "min_ms": 44,
+    "max_ms": 640
+  },
+  "filled": {
+    "same_arrival_time_trade_first": "0.00000",
+    "normal_1ms": "0.00000",
+    "late_1ms": "0.05335",
+    "normal_block": "0.00000",
+    "late_block": "0.05335"
+  },
+  "submitted": "0.05335",
+  "regression": {
+    "passed": false,
+    "failing_orderings": [
+      "late_1ms",
+      "late_block"
+    ]
+  },
+  "positive_control": {
+    "2.0.0rc11": {
+      "submitted": "0.05335",
+      "filled": {
+        "same_arrival_time_trade_first": "0.05335",
+        "normal_1ms": "0.05335",
+        "late_1ms": "0.05335",
+        "normal_block": "0.05335",
+        "late_block": "0.05335"
+      },
+      "kinds": {
+        "same_arrival_time_trade_first": "full",
+        "normal_1ms": "full",
+        "late_1ms": "full",
+        "normal_block": "full",
+        "late_block": "full"
+      },
+      "all_full": true
+    },
+    "1.231.0": {
+      "submitted": "0.05335",
+      "filled": {
+        "same_arrival_time_trade_first": "0.05335",
+        "normal_1ms": "0.05335",
+        "late_1ms": "0.05335",
+        "normal_block": "0.05335",
+        "late_block": "0.05335"
+      },
+      "kinds": {
+        "same_arrival_time_trade_first": "full",
+        "normal_1ms": "full",
+        "late_1ms": "full",
+        "normal_block": "full",
+        "late_block": "full"
+      },
+      "all_full": true
+    }
+  },
+  "control": {
+    "status": "completed",
+    "version": "1.231.0",
+    "filled": {
+      "same_arrival_time_trade_first": "0.00000",
+      "normal_1ms": "0.00000",
+      "late_1ms": "0.00000",
+      "normal_block": "0.00000",
+      "late_block": "0.00000"
+    }
+  },
+  "effective_settings": {
+    "2.0.0rc11": {
+      "version": "2.0.0rc11",
+      "venue_config": {
+        "book_type": "L2_MBP",
+        "trade_execution": true,
+        "liquidity_consumption": true,
+        "queue_position": true,
+        "oms_type": "NETTING",
+        "account_type": "MARGIN",
+        "starting_balance": "10000000 USDC",
+        "fee_model": "MakerTakerFeeModel(maker_rate=0, taker_rate=0)",
+        "instrument_maker_taker_fee": "0 / 0"
+      },
+      "order": {
+        "type": "limit",
+        "post_only": true,
+        "price_precision": 1,
+        "size_precision": 5
+      },
+      "engine": {
+        "bypass_logging": true,
+        "run_analysis": false
+      }
+    },
+    "1.231.0": {
+      "version": "1.231.0",
+      "venue_config": {
+        "book_type": "L2_MBP",
+        "trade_execution": true,
+        "liquidity_consumption": true,
+        "queue_position": true,
+        "oms_type": "NETTING",
+        "account_type": "MARGIN",
+        "starting_balance": "10000000 USDC",
+        "fee_model": "default (MakerTakerFeeModel from the instrument's fees)",
+        "instrument_maker_taker_fee": "0 / 0"
+      },
+      "order": {
+        "type": "limit",
+        "post_only": true,
+        "price_precision": 1,
+        "size_precision": 5
+      },
+      "engine": {
+        "bypass_logging": true,
+        "run_analysis": false
+      }
+    }
+  },
+  "negative_control": {
+    "block": 1264631875,
+    "size": "0.00688",
+    "level_before": "5.12330",
+    "level_after": "5.11642",
+    "submitted": "0.00001",
+    "filled": {
+      "same_arrival_time_trade_first": "0.00000",
+      "normal_1ms": "0.00000",
+      "late_1ms": "0.00000",
+      "normal_block": "0.00000",
+      "late_block": "0.00000"
+    }
+  },
+  "native_l2_check": {
+    "snapshots": 12,
+    "visible": 7,
+    "absent_within_depth": 5,
+    "outside_depth": 0,
+    "unresolved_ties": 0,
+    "comparable": 12,
+    "agree": 12,
+    "sources": [
+      "node"
+    ],
+    "max_levels_shown": 20
+  },
+  "how_often": {
+    "executions_passing_1_to_3": 2094,
+    "executions_passing_1_to_4": 1691,
+    "executions_passing_1_to_5": 51,
+    "replayed": 51,
+    "full_fills": 51,
+    "partial_fills": 0,
+    "zero_fills": 0,
+    "total_filled_btc": "0.33750",
+    "total_submitted_btc": "0.33750",
+    "max_filled_btc": "0.05335",
+    "book_update_first_orders_filled": 51,
+    "trade_first_orders_filled": 0
+  },
+  "credits": {
+    "this_run_kind": "warm",
+    "this_run": {
+      "api_pages": 146,
+      "credits_estimated": 325,
+      "pages_fetched": 0,
+      "credits_fetched": 0,
+      "pages_from_cache": 146
+    },
+    "cold": null
+  }
+}

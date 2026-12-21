@@ -1,0 +1,10 @@
+nautilus_trader==2.0.0rc11
+requests>=2.31
+msgspec>=0.19
+matplotlib>=3.8
+python-dotenv>=1.0
+pytest>=8
+nbformat>=5.10
+nbconvert>=7.16
+ipykernel>=6.29
+jupyterlab>=4.2
