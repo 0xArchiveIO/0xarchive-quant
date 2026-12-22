@@ -41,7 +41,7 @@ python -m jupyter lab funding_vs_costs.ipynb
 
 The window starts where Lighter order-book history starts (January 29, 2026) and is fixed, so it needs a [Build or higher plan](https://0xarchive.io/pricing?utm_source=funding-vs-costs&utm_medium=devtool&utm_campaign=devtools-2026-12). Free keys read only the most recent 30 days, which is too short for this study.
 
-A run from an empty cache makes about 9,000 API requests, about 9,000 credits, and takes a few minutes. Responses are cached in `data/`, which is not committed.
+A run from an empty cache makes about 9,000 API requests, about 9,000 credits, and takes about 20 minutes. Responses are cached in `data/`, which is not committed.
 
 ## Data
 
