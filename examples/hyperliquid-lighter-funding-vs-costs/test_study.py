@@ -65,3 +65,30 @@ def test_trade_adds_up():
 def test_breakeven_is_the_first_hold_that_stays_positive():
     assert study.breakeven_hold([(1, -2), (2, 1), (3, -1), (4, 1), (5, 2)]) == 4
     assert study.breakeven_hold([(1, -2), (2, -1)]) is None
+
+
+def test_same_entries_keeps_only_entries_priced_at_every_hold():
+    rows = [dict(coin="BTC", day=d, t=d * study.DAY, hold=h, gross_bps=float(h + d), hl_turn=0.0, lt_turn=0.0)
+            for d in range(20) for h in study.REPORT_HOLDS if not (d == 0 and h == 60)]
+    out = study.same_entries(pd.DataFrame(rows))
+    assert out["entries"] == 19 and out["first_entry"] == "1970-01-02"
+    assert [s["mean"] for s in out["steps"]] == [6.0, 23.0, 30.0]
+
+
+def test_delayed_exit_waits_for_the_next_stored_pair(monkeypatch):
+    monkeypatch.setattr(study, "COINS", ["BTC"])
+    monkeypatch.setattr(study, "START", 24 * H)
+    monkeypatch.setattr(study, "END", 96 * H)
+    pair = lambda t: {"hyperliquid": book(100, t), "lighter": book(100, t)}
+    books = {("BTC", 24 * H + 300_000): pair(24 * H + 300_000),
+             ("BTC", 60 * H + 300_000): pair(60 * H + 300_000)}   # 48 h exit missing, 60 h present
+    kwargs = dict(sizes=[1_000], offset=300_000)
+    plain, skipped = study.trades({"BTC": funding(96)}, books, [1], **kwargs)
+    assert plain.empty and skipped[(1, 1_000, "no_exit_book")] == 1
+    late, _ = study.trades({"BTC": funding(96)}, books, [1], delay_exit=True, **kwargs)
+    assert np.isclose(late.funding_bps[0], 36 * 0.015 / 100 * 1e4)
+
+
+def test_settlements_are_paid_hour_by_hour():
+    frame = pd.DataFrame({"hl_cash": np.arange(72.0), "lt_cash": 0.0}, index=np.arange(72) * H)
+    assert study.held_funding(frame, 24 * H + 1, 27 * H + 1, "hyperliquid") == 25 + 26 + 27

@@ -267,7 +267,7 @@ def thousands(ax, axis="y", prefix=""):
     (ax.yaxis if axis == "y" else ax.xaxis).set_major_formatter(fmt)
 
 
-def source_note(fig, text):
+def source_note(fig, text, size=10):
     """Source line under the chart, aligned with the title."""
-    fig.text(0.0, -0.01, text, fontsize=10, color="#4B5563", ha="left", va="top",
+    fig.text(0.0, -0.01, text, fontsize=size, color="#4B5563", ha="left", va="top",
              transform=fig.transFigure)
