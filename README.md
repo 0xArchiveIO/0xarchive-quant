@@ -131,6 +131,8 @@ The mirror's random and stale nulls redraw at the trader's own holding period (d
 
 [examples/nautilus-late-trade-false-fill](examples/nautilus-late-trade-false-fill/) replays Hyperliquid BTC executions in NautilusTrader with the trade arriving before or after its book update, the case reported in issue [#6000](https://github.com/nautechsystems/nautilus_trader/issues/6000). On 2.0.0rc11, a 0.05335 BTC test order that should have stayed in the queue filled in full when the book update arrived first; on 1.231.0 it did not fill in any of five arrival sequences. On 2.0.0rc11 with a 69 ms gap, all 51 executions in one hour of December 20, 2026 (UTC) that met the replay condition had their test order filled in the simulation with the book update first and none with the trade first. One notebook, estimated at 325 credits; Free keys read the most recent 30 days, Build and above the full retained archive.
 
+[examples/hyperliquid-lighter-funding-vs-costs](examples/hyperliquid-lighter-funding-vs-costs/) prices both sides of a funding spread trade between Hyperliquid and Lighter against stored order books, with settled funding and taker fees. Across BTC, ETH, SOL, HYPE and XRP from January 30 to December 21, 2026, at $10,000 a leg, the mean result was -8.2 bps after 7 days and -2.7 bps after 30, and 44% of 30-day entries ended positive. One notebook, about 9,000 credits, Build and above for its fixed window.
+
 ## Market data skill: 0xarchive
 
 The original skill: one authenticated request to one live market-data answer, with no runtime dependency beyond `curl` and `jq`.
