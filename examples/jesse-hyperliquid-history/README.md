@@ -71,6 +71,7 @@ The default run requested 5 API pages from an empty cache, about 5 credits: one-
 ## More
 
 - [hyperliquid-backtest](../hyperliquid-backtest/): fill a strategy's orders against stored 20-level L2 books
+- [Backtest Hyperliquid in Freqtrade, NautilusTrader or Jesse](https://docs.0xarchive.io/recipes/backtest-hyperliquid-freqtrade-nautilus-jesse) shows what each tool can download by itself and what our scripts add.
 - [Candle data](https://0xarchive.io/data-types/candles) and [API reference](https://docs.0xarchive.io)
 - [Jesse documentation](https://docs.jesse.trade)
 
