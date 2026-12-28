@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "0xarchive-backtest",
+  "version": "0.1.0",
+  "description": "Backtest trading ideas on Hyperliquid perpetuals history with a local engine that records trials, reserves the last three months by default, and tests whether results survive trading costs, unseen data and repeated attempts. Needs Python 3.12+ and an 0xArchive API key; a full study needs a paid plan.",
+  "author": {
+    "name": "0xArchive",
+    "url": "https://0xarchive.io"
+  },
+  "homepage": "https://github.com/0xArchiveIO/0xarchive-quant",
+  "repository": "https://github.com/0xArchiveIO/0xarchive-quant",
+  "license": "MIT",
+  "keywords": [
+    "backtesting",
+    "quant",
+    "trading",
+    "time-series",
+    "hyperliquid"
+  ]
+}
