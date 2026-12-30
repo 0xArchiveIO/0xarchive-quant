@@ -118,7 +118,7 @@ def score_probs(probs, targets, weights=None):
         bin_p[b] += wt * p
         bin_y[b] += wt * y
     ece = sum(abs(bin_p[b] - bin_y[b]) for b in range(10) if bin_w[b] > 0) / w_sum
-    return {'brier': round(brier, 6), 'ece': round(ece, 6)}
+    return {'brier': brier, 'ece': ece}
 
 
 def collect_observations(window, joined_from, joined_to, obs_end, fit, view='block'):
@@ -282,6 +282,18 @@ def summarize_windows(windows, horizons_ms):
     return out
 
 
+def _round_metrics_for_json(total, windows, horizons_ms):
+    for h_ms in horizons_ms:
+        hk = str(h_ms)
+        for name, stats in total['horizons'][hk]['estimators'].items():
+            for stat in ('brier', 'ece', 'ipow_brier', 'ipow_ece'):
+                stats[stat] = round(stats[stat], 6)
+        for w in windows:
+            for name, stats in w['horizons'][hk]['estimators'].items():
+                for stat in ('brier', 'ece', 'ipow_brier', 'ipow_ece'):
+                    stats[stat] = round(stats[stat], 6)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--symbol', default='SOL')
@@ -314,6 +326,7 @@ def main():
         )
 
     total = summarize_windows(windows, args.horizons)
+    _round_metrics_for_json(total, windows, args.horizons)
     out.mkdir(parents=True, exist_ok=True)
     (out / f'fill_prob_{args.view}.json').write_text(json.dumps({'total': total, 'windows': windows}, indent=1) + '\n')
     print(f"\nWrote {out / f'fill_prob_{args.view}.json'}")

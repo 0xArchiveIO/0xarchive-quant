@@ -7,6 +7,7 @@ from fill_prob import (
     predict_logistic,
     score_probs,
     score_window_data,
+    summarize_windows,
 )
 from replay import Book
 
@@ -94,6 +95,27 @@ class FillProbTest(unittest.TestCase):
         self.assertIn('train_prevalence', est)
         self.assertIn('power_2', est)
         self.assertTrue(PRIVILEGED_KEYS.isdisjoint(est.keys()))
+
+    def test_full_precision_win_counts(self):
+        s0 = score_probs([0.100001, 0.900000], [0.0, 1.0])
+        self.assertGreater(s0['brier'], 0.01)
+        win = {
+            'horizons': {
+                '1000': {
+                    'eligible': 10,
+                    'uncensored': 8,
+                    'censored': 2,
+                    'censored_rate': 0.2,
+                    'prevalence': 0.5,
+                    'estimators': {
+                        'no_queue': {'brier': 0.0100004, 'ece': 0.0, 'ipow_brier': 0.01, 'ipow_ece': 0.0},
+                        'power_2': {'brier': 0.0100001, 'ece': 0.0, 'ipow_brier': 0.01, 'ipow_ece': 0.0},
+                    },
+                }
+            }
+        }
+        tot = summarize_windows([win], [1000])
+        self.assertEqual(tot['horizons']['1000']['windows_beating_no_queue_brier']['power_2'], 1)
 
 
 if __name__ == '__main__':

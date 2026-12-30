@@ -85,7 +85,7 @@ In each 10-minute window, orders that join in the first five minutes are used to
 | 5 s  | 65.67% | 0.047582 | 0.045184 (16/18) | 0.045128 (16/18) | 0.045103 (18/18) | **0.044667** (17/18) |
 | 10 s | 76.76% | 0.076207 | 0.072020 (18/18) | 0.071880 (18/18) | 0.072585 (18/18) | **0.070886** (18/18) |
 
-Parentheses show windows (out of 18) beating `no_queue` on Brier score. Each of these four rules beats `no_queue` in 13--18/18 windows depending on horizon, though the best queue-position tracker (`size_match_power_2`) is not always the best first-fill forecaster: `power_2_jump` leads at 1 s and `cancels_behind` leads on average at 5 s and 10 s (and `size_match_power_2` beats `power_2` in 12/18 windows at 5 s and 10 s). The top rule at each horizon is preserved under `IPOW`, though several intermediate rankings shift.
+Parentheses show windows (out of 18) beating `no_queue` on Brier score. All Brier scores cover only **uncensored observations** (for example, at 10 s with 76.76% censored on average, only the remaining ~23% of observations are scored). Each of these four rules beats `no_queue` in 13--18/18 windows depending on horizon, though the best queue-position tracker (`size_match_power_2`) is not always the best first-fill forecaster: `power_2_jump` leads at 1 s and `cancels_behind` leads on average at 5 s and 10 s (and `size_match_power_2` beats `power_2` in 12/18 windows at 5 s and 10 s). The top rule at each horizon is preserved under `IPOW`, though several intermediate rankings shift.
 
 ## Files
 
