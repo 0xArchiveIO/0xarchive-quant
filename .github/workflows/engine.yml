@@ -6,13 +6,7 @@ on:
   push:
     branches: [main]
     tags: ["engine-v*"]
-    paths:
-      - "skills/backtest/engine/**"
-      - ".github/workflows/engine.yml"
   pull_request:
-    paths:
-      - "skills/backtest/engine/**"
-      - ".github/workflows/engine.yml"
   workflow_dispatch:
 
 permissions:
@@ -27,7 +21,122 @@ env:
   MANIFEST: skills/backtest/engine/crates/py/Cargo.toml
 
 jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      engine: ${{ steps.engine.outputs.run }}
+    steps:
+      - uses: actions/checkout@v6.1.0
+        # Release and manual runs need the matrix without any diff or checkout here.
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - id: engine
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # If shallow history cannot prove the scope, run the engine checks.
+          run=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request || ( "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ) ]] &&
+             [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+            if git diff --quiet "$BASE" HEAD -- skills/backtest/engine .github/workflows/engine.yml .github/workflows/actions.lock; then
+              run=false
+            else
+              test "$?" -eq 1
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+  examples:
+    name: Offline examples
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6.3.0
+        id: jesse-python
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-python@v6.3.0
+        with:
+          python-version: '3.14'
+      - env:
+          JESSE_PYTHON: ${{ steps.jesse-python.outputs.python-path }}
+          MPLBACKEND: Agg
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+        run: |
+          shopt -s globstar nullglob
+          checked=0
+          for example in examples/*/; do
+            tests=("$example"**/test_*.py "$example"**/*_test.py)
+            if (( ${#tests[@]} == 0 )); then continue; fi
+            echo "::group::$example"
+            venv="$RUNNER_TEMP/example-tests/${example#examples/}"
+            interpreter=python
+            # Jesse's pinned native dependencies have Python 3.13 wheels, not 3.14 wheels.
+            if [[ "$example" == examples/jesse-hyperliquid-history/ ]]; then
+              interpreter="$JESSE_PYTHON"
+            fi
+            "$interpreter" -m venv "$venv"
+            requirements=()
+            if [[ -f "${example}requirements.txt" ]]; then
+              requirements=(-r "${example}requirements.txt")
+            fi
+            # Jesse's scanner imports its runtime dependencies, including Peewee.
+            # Use its native requirements; some dependencies may be source distributions.
+            wheel_policy=(--only-binary=:all:)
+            if [[ "$example" == examples/jesse-hyperliquid-history/ ]]; then
+              wheel_policy=(--prefer-binary)
+            fi
+            "$venv/bin/python" -m pip install "${wheel_policy[@]}" pytest "${requirements[@]}"
+            (
+              cd "$example"
+              unset OXA_API_KEY OXARCHIVE_API_KEY ZEROXARCHIVE_API_KEY API_KEY
+              sudo --preserve-env=MPLBACKEND,PYTEST_DISABLE_PLUGIN_AUTOLOAD unshare --net -- \
+                setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups -- \
+                "$venv/bin/python" -m pytest -q -p no:cacheprovider
+            )
+            echo '::endgroup::'
+            checked=$((checked + 1))
+          done
+          test "$checked" -gt 0
+
+  engine-required:
+    if: always() && (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+    needs: [scope, examples, rust, wheels, sdist]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require the examples and every applicable engine job
+        env:
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          EXAMPLES_RESULT: ${{ needs.examples.result }}
+          RUN_ENGINE: ${{ needs.scope.outputs.engine }}
+          RUST_RESULT: ${{ needs.rust.result }}
+          WHEELS_RESULT: ${{ needs.wheels.result }}
+          SDIST_RESULT: ${{ needs.sdist.result }}
+        run: |
+          printf 'scope=%s examples=%s engine_needed=%s rust=%s wheels=%s sdist=%s\n' \
+            "$SCOPE_RESULT" "$EXAMPLES_RESULT" "$RUN_ENGINE" "$RUST_RESULT" "$WHEELS_RESULT" "$SDIST_RESULT"
+          test "$SCOPE_RESULT" = success
+          test "$EXAMPLES_RESULT" = success
+          case "$RUN_ENGINE" in
+            true) expected=success ;;
+            false) expected=skipped ;;
+            *) exit 1 ;;
+          esac
+          test "$RUST_RESULT" = "$expected"
+          test "$WHEELS_RESULT" = "$expected"
+          test "$SDIST_RESULT" = "$expected"
+
   rust:
+    needs: scope
+    if: needs.scope.outputs.engine == 'true'
     name: Rust tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -47,6 +156,8 @@ jobs:
         working-directory: ${{ env.ENGINE }}
 
   wheels:
+    needs: scope
+    if: needs.scope.outputs.engine == 'true'
     name: Wheel (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -87,6 +198,8 @@ jobs:
           path: dist
 
   sdist:
+    needs: scope
+    if: needs.scope.outputs.engine == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6.1.0

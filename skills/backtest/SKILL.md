@@ -53,7 +53,7 @@ directory.
    0xbt hourly                                                           # for universe rules
    ```
 
-   A pull costs about 30 requests per market per month (a year of one market is about 350). Tell the user the markets and months before a large pull. Never invent or synthesize market
+   A pull costs about 120 to 220 requests per market per month (a recent year of one market is about 2,400). Tell the user the markets and months before a large pull. Never invent or synthesize market
    data for a verdict. A strategy over `x.top_n` needs every market it could pick, so pull the candidates.
 
 ## Route the input first

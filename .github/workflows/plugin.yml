@@ -38,5 +38,13 @@ jobs:
           print(versions)
           sys.exit(len(set(versions.values())) != 1 or None in versions.values())
           PY
+      - name: The Copilot copy of the backtest skill matches
+        run: |
+          a=skills/backtest; b=plugins/0xarchive-backtest/skills/0xarchive-backtest
+          diff -r -x data.md "$a/references" "$b/references"
+          diff -r "$a/scripts" "$b/scripts"
+          diff -r "$a/templates" "$b/templates"
+          pin() { grep -o '0xarchive-backtest\[curated\]==[0-9.]*' "$1"; }
+          test "$(pin $a/SKILL.md)" = "$(pin $b/SKILL.md)"
       - name: Claude Code accepts the marketplace
         run: npx -y @anthropic-ai/claude-code plugin validate .
