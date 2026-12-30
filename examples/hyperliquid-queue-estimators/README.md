@@ -68,14 +68,34 @@ With totals once per block, the script takes the change in total size, adds back
 - The script accepts windows starting at or after 17:00 UTC on July 21, 2026, the first full minute of recorded queue placement in the diffs.
 - The script handles markets with order sizes of up to five decimals and stops on finer sizes in snapshots, order changes or trades.
 
+## Fill-probability companion (`fill_prob.py`)
+
+`benchmark.py` measures how accurately each rule tracks size ahead. `fill_prob.py` asks whether adding those block-level queue estimates improves the probability assigned to a **first matched maker fill** (including partial fills) within 1, 5 or 10 seconds, before the order's first modification or withdrawal.
+
+```bash
+python fill_prob.py                  # single 10-minute SOL window (reuses cache; ~50 credits uncached)
+python fill_prob.py --published      # all 18 windows (~5-hour replay from cache; writes output/fill_prob_block.json)
+```
+
+In each 10-minute window, orders that join in the first five minutes are used to fit a shared five-feature logistic model `P(Fill by H | x_t, true_ahead)` (using competing depth, own size, order age, log distance to the same-side touch in bps, and true queue fraction) on uncensored observations, alongside a `no_queue` logistic control using only the observable features and a `train_prevalence` constant baseline. On the held-out second five minutes, each deployable L2 rule's queue estimate is substituted into that fixed predictor at touched block closes with positive competing volume, starting from true starting position at join. Each covered `(t, H)` is partitioned into a first fill within `H`, an uncensored non-fill still open at `t + H`, or a censored withdrawal/modification before `H`. Inverse probability of label observation weighting (`IPOW`, capped at 20 and normalised) is reported as a sensitivity check for state-dependent censoring. Lower Brier score is better.
+
+| Horizon | Censored | `no_queue` Brier | `power_2` Brier | `size_match_power_2` | `power_2_jump` | `cancels_behind` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 s  | 36.43% | 0.009765 | 0.009650 (13/18) | 0.009656 (13/18) | **0.009604** (15/18) | 0.009646 (14/18) |
+| 5 s  | 65.67% | 0.047582 | 0.045184 (16/18) | 0.045128 (16/18) | 0.045103 (18/18) | **0.044667** (17/18) |
+| 10 s | 76.76% | 0.076207 | 0.072020 (18/18) | 0.071880 (18/18) | 0.072585 (18/18) | **0.070886** (18/18) |
+
+Parentheses show windows (out of 18) beating `no_queue` on Brier score. Each of these four rules beats `no_queue` in 13--18/18 windows depending on horizon, though the best queue-position tracker (`size_match_power_2`) is not always the best first-fill forecaster: `power_2_jump` leads at 1 s and `cancels_behind` leads on average at 5 s and 10 s (and `size_match_power_2` beats `power_2` in 12/18 windows at 5 s and 10 s). The top rule at each horizon is preserved under `IPOW`, though several intermediate rankings shift.
+
 ## Files
 
 - `benchmark.py`: picks orders, fits, scores and writes the summary
+- `fill_prob.py`: censoring-aware first-fill probability companion benchmark
 - `estimators.py`: the estimators
 - `window.py`: loads a window and checks the rebuilt book against full snapshots
 - `replay.py`: book rules and the match between fills and order changes
 - `oxa.py`: API key, paging, retries and cache
 - `chart.py`: both charts
-- `test_estimators.py`: offline tests, run with `python -m unittest -v`
+- `test_estimators.py`, `test_fill_prob.py`: offline tests, run with `python -m unittest -v`
 
 To follow one order through the queue event by event, see [hyperliquid-queue-replay](../hyperliquid-queue-replay/).

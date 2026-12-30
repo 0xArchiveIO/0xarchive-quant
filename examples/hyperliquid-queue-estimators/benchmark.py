@@ -38,10 +38,11 @@ def ahead_of_each(queue):
     return result, running
 
 
-def replay(window, joined_from, joined_to, fit=None):
+def replay(window, joined_from, joined_to, fit=None, on_close=None, on_exit=None):
     """Replay the window. Without `fit`, tally the constants. With it, collect every estimator's error."""
     book, tracked, closing = window['opening'].copy(), defaultdict(dict), {}
     tally, adds, errors, orders = Counter(), Counter(), defaultdict(lambda: array('f')), set()
+    last_stamp = joined_from
 
     def change(level, before, after, oid, left, traded, joined, stamp, placed):
         """Show one order-level change to every tracked order at the level."""
@@ -109,9 +110,12 @@ def replay(window, joined_from, joined_to, fit=None):
                     for name, e in estimators.items():
                         e.clamp(total)
                         errors[view, name].append(abs(e.ahead - order.ahead) / others)
+                if on_close is not None:
+                    on_close(target, stamp, book, level, order, others, age)
         closing[level] = total
 
     for _, stamp, rows in window['blocks']:
+        last_stamp = stamp
         fresh, traded_at, touched = [], Counter(), set()
         for row in rows:
             oid, level, kind = row['oid'], level_of(row), row['diff_type']
@@ -121,7 +125,7 @@ def replay(window, joined_from, joined_to, fit=None):
             if kind != 'new' and old == new:
                 continue  # a repeat notice for a removed order, or an update that changes nothing
             for at, queue in before.items():
-                tracked[at].pop(oid, None)
+                popped = tracked[at].pop(oid, None)
                 left = joined = 0.0
                 if at == resting:
                     left = old if kind == 'new' else max(0.0, old - new)
@@ -129,6 +133,8 @@ def replay(window, joined_from, joined_to, fit=None):
                 if at == level and kind == 'new':
                     joined = new
                 traded = min(left, float(window['fills'].get(event_key(row), 0)))
+                if popped is not None and on_exit is not None:
+                    on_exit(oid, stamp, 'fill' if traded > TINY else 'cancel')
                 traded_at[at] += traded
                 touched.add(at)
                 change(at, queue, book.levels.get(at, {}), oid, left, traded, joined, stamp, row.get('insert_before') is not None)
@@ -143,6 +149,10 @@ def replay(window, joined_from, joined_to, fit=None):
             if level and level[1] in best[level[0]]:
                 ahead, closing[level] = ahead_of_each(book.levels[level])
                 tracked[level][oid] = Tracked(stamp, ahead[oid], float(book.levels[level][oid]), fit)
+    if on_exit is not None:
+        for level_orders in tracked.values():
+            for oid in level_orders:
+                on_exit(oid, last_stamp, 'open')
     return tally, adds, errors, len(orders)
 
 
